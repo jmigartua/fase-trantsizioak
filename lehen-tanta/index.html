@@ -1,0 +1,1624 @@
+<!doctype html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Lehen tanta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#eceee9; --surface:#fafbf8; --surface-2:#f1f3ef; --ink:#17201c; --ink-2:#34403b; --muted:#5b6863; --faint:#8b9792;
+  --line:#d3d9d4; --line-2:#e3e7e3;
+  --accent:#1d5c48; --accent-ink:#ffffff; --accent-soft:#dcebe4;
+  --gas:#2f6db5; --liq:#2b8a55; --mix:#7a4fb5; --meta:#cf7a10; --unst:#c63b2f; --crit:#b3261e; --sc:#6b6f55;
+  --wall:#efe4d2; --wall-line:#e3d5bf; --band:#24614a; --bench:#f4f4f1; --bench-edge:#c9cdc9;
+  --steel:#9aa2a6; --steel-d:#69737a; --steel-l:#cdd3d6; --glass:#c9dde4; --water:#9cc7d8;
+  --fluid:70,130,160; --mol:#24443a; --lens-bg:#f6faf8; --opal:214,186,140;
+  --sans:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --serif:"Crimson Pro",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0e1412; --surface:#151d1a; --surface-2:#1a2420; --ink:#e3ebe7; --ink-2:#c3cfca; --muted:#9aa8a2; --faint:#6e7c76;
+    --line:#2b3632; --line-2:#222c28;
+    --accent:#62c29b; --accent-ink:#0b1310; --accent-soft:#1d3a30;
+    --gas:#71a6ea; --liq:#5fc68c; --mix:#a98ae2; --meta:#f0a443; --unst:#ef6b5e; --crit:#ff7d70; --sc:#b8b98f;
+    --wall:#1c201c; --wall-line:#252a25; --band:#173d2f; --bench:#1a1f1d; --bench-edge:#2e3532;
+    --steel:#6f787d; --steel-d:#4a5358; --steel-l:#9aa3a8; --glass:#3c5660; --water:#2d5566;
+    --fluid:140,190,215; --mol:#bfe0d2; --lens-bg:#121a17; --opal:226,196,150;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e1412; --surface:#151d1a; --surface-2:#1a2420; --ink:#e3ebe7; --ink-2:#c3cfca; --muted:#9aa8a2; --faint:#6e7c76;
+  --line:#2b3632; --line-2:#222c28;
+  --accent:#62c29b; --accent-ink:#0b1310; --accent-soft:#1d3a30;
+  --gas:#71a6ea; --liq:#5fc68c; --mix:#a98ae2; --meta:#f0a443; --unst:#ef6b5e; --crit:#ff7d70; --sc:#b8b98f;
+  --wall:#1c201c; --wall-line:#252a25; --band:#173d2f; --bench:#1a1f1d; --bench-edge:#2e3532;
+  --steel:#6f787d; --steel-d:#4a5358; --steel-l:#9aa3a8; --glass:#3c5660; --water:#2d5566;
+  --fluid:140,190,215; --mol:#bfe0d2; --lens-bg:#121a17; --opal:226,196,150;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;margin:0}
+.wrap{max-width:1560px;margin:0 auto;padding-inline:16px;padding-block:14px 40px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-block:6px 14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.brand h1{font-family:var(--sans);font-weight:600;font-size:clamp(28px,3.2vw,40px);letter-spacing:-.01em;line-height:1;margin:0}
+.brand h1 span{color:var(--accent)}
+.brand p{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--muted);margin:4px 0 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;color:var(--ink-2);font:500 14px var(--sans);padding:8px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button:focus-visible,.btn:focus-visible,.chip:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.modebox{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.modebox small{color:var(--muted);font-size:12.5px;max-width:420px;text-align:right}
+
+.app{display:grid;grid-template-columns:minmax(300px,410px) minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.panel h2{font:600 14px var(--sans);letter-spacing:.06em;text-transform:uppercase;margin:0;color:var(--ink-2)}
+.panel h2 em{font-family:var(--serif);font-style:italic;text-transform:none;letter-spacing:0;font-weight:400;font-size:16px;color:var(--muted);margin-left:6px}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ph .ref{font:12px var(--mono);color:var(--faint);white-space:nowrap}
+svg.chart{display:block;width:100%;touch-action:none;user-select:none}
+.cap{font-family:var(--serif);font-size:15px;color:var(--muted);margin:6px 0 0;line-height:1.35}
+
+.bench{position:relative;width:100%;aspect-ratio:420/524;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.bench svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none}
+.sample{position:absolute;left:calc(282/420*100%);top:calc(62/524*100%);width:calc(130/420*100%);height:calc(256/524*100%);border:1px solid var(--glass);border-radius:2px;background:var(--lens-bg);pointer-events:none}
+.transport{position:sticky;bottom:0;z-index:20;margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:12px 12px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.14);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:center}
+.transport .tb,.transport .topt{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn.ic{min-width:38px;justify-content:center}
+.btn.on{box-shadow:0 0 0 2px var(--accent)}
+.tscrub{min-width:0}
+.tpath{font:12px var(--mono);color:var(--muted)}
+#scrub{display:block;width:100%;height:46px;touch-action:none;cursor:pointer}
+.tstatus{grid-column:1/-1;font-family:var(--serif);font-size:17px;line-height:1.35;color:var(--ink-2);min-height:1.35em}
+.tstatus b{font-family:var(--sans);color:var(--accent);margin-right:6px}
+.chk{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;color:var(--ink-2);white-space:nowrap}
+@media (max-width:1100px){.transport{grid-template-columns:minmax(0,1fr)}}
+
+.ctrl{display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:500 14px var(--sans);padding:7px 11px;border-radius:7px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{border-color:var(--faint)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.knock{border-color:var(--meta);color:var(--meta)}
+.slider label{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--ink-2)}
+.slider label b{font:500 13px var(--mono);color:var(--ink);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0}
+select{font:14px var(--sans);background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink-2);font:500 13px var(--sans);padding:5px 10px;border-radius:999px;cursor:pointer}
+.chip:hover{background:var(--accent-soft);border-color:var(--accent)}
+
+.readout{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13.5px;align-items:baseline}
+.readout dt{color:var(--muted)}
+.readout dd{margin:0;font:500 13.5px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-block;font:600 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;color:#fff;white-space:nowrap}
+.bars{display:grid;gap:4px;margin-top:2px}
+.bar{display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--line-2)}
+.bar i{display:block;height:100%}
+.barlab{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted)}
+
+.story{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.story .stage h3{font:600 20px var(--sans);margin:2px 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.story .stage p{font-family:var(--serif);font-size:18px;line-height:1.45;margin:0;max-width:70ch;color:var(--ink)}
+.story .stage .refs{font:12.5px var(--mono);color:var(--faint);margin-top:8px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13.5px}
+.log li{display:grid;grid-template-columns:2.2em 1fr auto;gap:8px;align-items:baseline;padding:3px 0;border-bottom:1px dashed var(--line-2)}
+.log li b{font:600 14px var(--mono);color:var(--accent)}
+.log li span.v{font:12px var(--mono);color:var(--muted);white-space:nowrap}
+.log li.new{animation:flash 1.4s ease-out}
+@keyframes flash{from{background:var(--accent-soft)}to{background:transparent}}
+.empty{color:var(--faint);font-style:italic;font-family:var(--serif);font-size:16px}
+
+.features{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.feat{border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:var(--surface);display:flex;flex-direction:column;gap:4px;transition:border-color .3s,background .3s}
+.feat h4{margin:0;font:600 14.5px var(--sans);display:flex;justify-content:space-between;gap:6px}
+.feat h4 .st{font:500 11px var(--mono);color:var(--faint);white-space:nowrap}
+.feat p{margin:0;font-family:var(--serif);font-size:15px;line-height:1.3;color:var(--ink-2)}
+.feat .where{font:11.5px var(--mono);color:var(--faint);margin-top:auto}
+.feat.seen h4 .st{color:var(--accent)}
+.feat.active{border-color:var(--accent);background:var(--accent-soft)}
+.feat.active h4 .st{color:var(--accent)}
+.sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:22px 0 10px}
+.sechead h2{font:600 22px var(--sans);margin:0}
+.sechead p{margin:0;font-family:var(--serif);font-style:italic;color:var(--muted);font-size:17px}
+footer{margin-top:24px;padding-top:12px;border-top:1px solid var(--line);font-family:var(--serif);font-size:15.5px;color:var(--muted);display:grid;gap:6px;max-width:110ch}
+footer code{font:12.5px var(--mono)}
+.tx svg{overflow:visible}
+mjx-container{font-size:105%}
+.kbd{font:12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--muted)}
+/* svg classes */
+.ax{stroke:var(--faint);stroke-width:1}
+.grid{stroke:var(--line-2);stroke-width:1}
+.tick{fill:var(--muted);font:11px var(--mono)}
+.tick2{fill:var(--faint);font:10.5px var(--mono)}
+.alab{fill:var(--ink-2);font:italic 13px var(--serif)}
+.alab2{fill:var(--faint);font:11px var(--mono)}
+.ptlab{fill:var(--ink);font:600 12px var(--sans)}
+.note{fill:var(--muted);font:11.5px var(--sans)}
+.wall{fill:var(--wall)} .wline{stroke:var(--wall-line);stroke-width:1.2} .band{fill:var(--band);opacity:.85}
+.benchtop{fill:var(--bench)} .benchedge{fill:var(--bench-edge)}
+.steel{fill:url(#gSteel)} .steeld{fill:var(--steel-d)} .glass{fill:var(--glass);opacity:.35} .glassline{stroke:var(--glass);stroke-width:1.5;fill:none}
+.partlab{fill:var(--muted);font:11px var(--sans);letter-spacing:.03em}
+.partline{stroke:var(--faint);stroke-width:.8;fill:none}
+@media (max-width:1280px){
+  .app{grid-template-columns:minmax(300px,390px) minmax(0,1fr)}
+  .col3{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
+  .features{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .col3{grid-template-columns:minmax(0,1fr)}
+  .story{grid-template-columns:minmax(0,1fr)}
+  .features{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modebox{align-items:flex-start}.modebox small{text-align:left}
+}
+@media (max-width:480px){ .features{grid-template-columns:minmax(0,1fr)} }
+@media (prefers-reduced-motion: reduce){ .log li.new{animation:none} .feat{transition:none} }
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <h1>Lehen <span>tanta</span></h1>
+    <p>Lehen ordenako fase-trantsizioa, isoterma batean zehar · 09. gaia, van der Waals-en fluidoa</p>
+  </div>
+  <div class="modebox">
+    <div class="seg" role="group" aria-label="Lagina">
+      <button id="mEq" aria-pressed="true">Oreka (nukleoekin)</button>
+      <button id="mMeta" aria-pressed="false">Lagin garbia (metaegonkorra)</button>
+    </div>
+    <small id="modeHint">Laginean hautsa eta nukleoak daude: trantsizioa D eta O puntuetan hasten da, beheko inguratzailean.</small>
+  </div>
+</header>
+
+<div class="app">
+  <!-- column 1: the bench -->
+  <div class="col">
+    <section class="panel" style="padding:10px">
+      <div class="ph" style="padding:2px 4px"><h2>Laborategia <em>SF₆-ren puntu kritikoaren aparatua</em></h2></div>
+      <div class="bench" id="bench">
+        <svg id="rig" viewBox="0 0 420 524" aria-label="Aparatu esperimentala: termostatoa, kapilarra ur-jakan, manometroa eta gurpila">
+          <defs>
+            <linearGradient id="gSteel" x1="0" x2="1"><stop offset="0" stop-color="var(--steel-d)"/><stop offset=".45" stop-color="var(--steel-l)"/><stop offset="1" stop-color="var(--steel-d)"/></linearGradient>
+            <linearGradient id="gHg" x1="0" x2="1"><stop offset="0" stop-color="#6b7378"/><stop offset=".35" stop-color="#eef1f2"/><stop offset=".6" stop-color="#b9c0c4"/><stop offset="1" stop-color="#596166"/></linearGradient>
+            <linearGradient id="gGlassHi" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <clipPath id="capClip"><rect x="231" y="62" width="18" height="256"/></clipPath>
+            <filter id="opalF" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.09 0.035" numOctaves="2" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 0.86  0 0 0 0 0.74  0 0 0 0 0.55  0 0 0 1.6 -0.35"/></filter>
+            <radialGradient id="gDial"><stop offset=".8" stop-color="#ffffff"/><stop offset="1" stop-color="#e8ecee"/></radialGradient>
+          </defs>
+          <!-- wall with tiles and the green band of the photo -->
+          <rect class="wall" x="0" y="0" width="420" height="482"/>
+          <g id="tiles"></g>
+          <rect class="band" x="0" y="196" width="420" height="40"/>
+          <!-- bench -->
+          <rect class="benchtop" x="0" y="482" width="420" height="78"/>
+          <rect class="benchedge" x="0" y="480" width="420" height="4"/>
+          <!-- thermostat bath -->
+          <g id="thermo">
+            <rect x="22" y="368" width="118" height="112" rx="3" fill="var(--glass)" opacity=".25"/>
+            <rect id="bathWater" x="24" y="386" width="114" height="92" fill="var(--water)" opacity=".5"/>
+            <path id="coil" d="M52 380 V440 q0 8 8 8 h40 q8 0 8-8 V380 M60 400 h40 M60 414 h40 M60 428 h40" fill="none" stroke="var(--steel-d)" stroke-width="3"/>
+            <rect x="22" y="368" width="118" height="112" rx="3" fill="none" stroke="var(--glass)" stroke-width="2"/>
+            <rect x="30" y="322" width="104" height="50" rx="4" fill="var(--steel-l)" stroke="var(--steel-d)"/>
+            <rect x="38" y="330" width="62" height="20" rx="2" fill="#10201a"/>
+            <text id="thermoTxt" x="96" y="345" text-anchor="end" fill="#7ff0b8" style="font:500 13px var(--mono)">13.7 °C</text>
+            <circle cx="117" cy="341" r="9" fill="var(--steel-d)"/><circle id="knob" cx="117" cy="341" r="6" fill="var(--steel-l)"/>
+            <line id="knobMark" x1="117" y1="341" x2="117" y2="335" stroke="var(--steel-d)" stroke-width="2"/>
+            <circle id="heatLed" cx="44" cy="362" r="3" fill="var(--faint)"/>
+            <text x="52" y="365" class="partlab" style="font-size:9px">BEROA</text>
+          </g>
+          <!-- hoses -->
+          <path d="M70 372 C 70 300, 150 320, 213 300" fill="none" stroke="var(--glass)" stroke-width="7" opacity=".7"/>
+          <path d="M70 372 C 70 300, 150 320, 213 300" fill="none" stroke="#fff" stroke-width="2" opacity=".35"/>
+          <path d="M104 372 C 110 200, 150 90, 213 78" fill="none" stroke="var(--glass)" stroke-width="7" opacity=".7"/>
+          <path d="M104 372 C 110 200, 150 90, 213 78" fill="none" stroke="#fff" stroke-width="2" opacity=".35"/>
+          <!-- water jacket -->
+          <rect x="213" y="50" width="54" height="272" rx="9" fill="var(--water)" opacity=".28"/>
+          <rect x="213" y="50" width="54" height="272" rx="9" fill="none" stroke="var(--glass)" stroke-width="2"/>
+          <g id="heatArrows"></g>
+          <!-- capillary content -->
+          <g clip-path="url(#capClip)">
+            <rect x="231" y="62" width="18" height="256" fill="var(--lens-bg)" opacity=".55"/>
+            <rect id="tintGas" x="231" y="62" width="18" height="10" fill="rgba(70,130,160,0)"/>
+            <path id="tintLiq" d="" fill="rgba(70,130,160,.2)"/>
+            <path id="menisc" d="" fill="none" stroke="var(--ink-2)" stroke-width="1.4"/>
+            <g id="opalG" opacity="0"><rect id="opalR" x="231" y="-200" width="18" height="760" filter="url(#opalF)"/></g>
+            <g id="dropsG"></g>
+            <path id="hg" d="" fill="url(#gHg)"/>
+            <rect x="233" y="62" width="4" height="256" fill="url(#gGlassHi)" opacity=".7"/>
+          </g>
+          <rect x="230" y="60" width="20" height="260" rx="3" fill="none" stroke="var(--glass)" stroke-width="1.6"/>
+          <g id="scale"></g>
+          <!-- cap -->
+          <rect x="226" y="44" width="28" height="9" rx="2" fill="#f2f2f0" stroke="var(--steel-l)"/>
+          <rect x="230" y="28" width="20" height="17" rx="3" fill="#b3352c"/>
+          <!-- steel block, valve, gauge -->
+          <rect x="200" y="318" width="80" height="44" rx="3" class="steel"/>
+          <rect x="280" y="344" width="44" height="9" class="steel"/>
+          <rect x="285" y="330" width="8" height="14" rx="2" fill="var(--steel-l)" stroke="var(--steel-d)"/>
+          <g id="gauge" transform="translate(352 380)">
+            <circle r="48" fill="#1b1f22"/>
+            <circle r="43" fill="url(#gDial)"/>
+            <g id="dialTicks"></g>
+            <text y="22" text-anchor="middle" style="font:600 9px var(--sans)" fill="#33393d">bar</text>
+            <text id="gaugeTxt" y="33" text-anchor="middle" style="font:500 9px var(--mono)" fill="#33393d">0.0</text>
+            <line id="needle" x1="0" y1="0" x2="0" y2="-36" stroke="#c0281f" stroke-width="2" stroke-linecap="round"/>
+            <circle r="4" fill="#33393d"/>
+          </g>
+          <!-- pillar, base, wheel -->
+          <rect x="226" y="362" width="28" height="92" class="steel"/>
+          <rect x="166" y="468" width="236" height="10" rx="2" class="steel"/>
+          <rect x="170" y="440" width="12" height="30" class="steeld"/><rect x="388" y="440" width="12" height="30" class="steeld"/>
+          <rect x="170" y="436" width="230" height="8" rx="2" class="steel"/>
+          <g id="wheel" style="cursor:ew-resize">
+            <ellipse cx="240" cy="452" rx="56" ry="13" fill="transparent"/>
+            <ellipse cx="240" cy="452" rx="52" ry="10" fill="none" stroke="var(--steel-d)" stroke-width="5"/>
+            <ellipse cx="240" cy="452" rx="52" ry="10" fill="none" stroke="var(--steel-l)" stroke-width="1.5"/>
+            <g id="spokes"></g>
+            <ellipse cx="240" cy="452" rx="9" ry="3.5" fill="var(--steel-d)"/>
+          </g>
+          <!-- part labels -->
+          <g id="parts">
+            <text x="24" y="314" class="partlab">termostatoa</text>
+                                                <text x="300" y="500" class="partlab">gurpila ↔</text>
+            <text x="30" y="40" class="partlab">ur-jaka (T finkoa) · kapilarra (SF₆)</text>
+            <path class="partline" d="M120 44 C 170 44, 200 50, 213 60"/>
+          </g>
+          <g id="boxLeaders"></g>
+          <text x="412" y="18" text-anchor="end" class="partlab">kapilarra, zabalduta</text>
+          <text id="smCount" x="412" y="38" text-anchor="end" style="font:600 10.5px var(--mono)" fill="var(--ink)"></text>
+          <g id="smRatio"></g>
+          <g id="callouts"></g>
+        </svg>
+        <canvas id="sample" class="sample" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <section class="panel ctrl" aria-label="Kontrolak">
+      <div class="slider">
+        <label for="sV"><span>Bolumena (gurpila)</span><b id="lV">—</b></label>
+        <input type="range" id="sV" min="0.349" max="4.012" step="0.001" value="2.6">
+      </div>
+      <div class="slider">
+        <label for="sT"><span>Termostatoa</span><b id="lT">—</b></label>
+        <input type="range" id="sT" min="0.80" max="1.10" step="0.001" value="0.90">
+      </div>
+      <div>
+        <div class="partlab" style="margin-bottom:5px;font-size:12px;text-transform:uppercase;letter-spacing:.06em">Bideak</div>
+        <div class="presets">
+          <button class="chip" data-p="callen">Callen-en isoterma, \(T/T_k = 0.90\)</button>
+          <button class="chip" data-p="meta">Lurrun gainasea</button>
+          <button class="chip" data-p="isochore">Isokora kritikoa</button>
+          <button class="chip" data-p="around">Puntu kritikoa inguratu</button>
+          <button class="chip" data-p="sc">Superkritikoa, \(T/T_k = 1.05\)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><h2>Neurketak</h2><span class="pill" id="phasePill" style="background:var(--gas)">gasa</span></div>
+      <dl class="readout">
+        <dt>Tenperatura</dt><dd id="rT">—</dd>
+        <dt>Presioa</dt><dd id="rP">—</dd>
+        <dt>Bolumena</dt><dd id="rV">—</dd>
+        <dt>\(\kappa_T\)</dt><dd id="rK">—</dd>
+        <dt>Bero sorra \(\ell\)</dt><dd id="rL">—</dd>
+        <dt>Q termostatora</dt><dd id="rQ">—</dd>
+        <dt>Clapeyron</dt><dd id="rC">—</dd>
+      </dl>
+      <div class="bars" style="margin-top:10px">
+        <div class="barlab"><span>molak: likidoa · gasa</span><span id="xLab">—</span></div>
+        <div class="bar"><i id="bxl" style="background:var(--liq);width:0"></i><i id="bxg" style="background:var(--gas);width:100%"></i></div>
+        <div class="barlab"><span>bolumena: likidoa · gasa</span><span id="phiLab">—</span></div>
+        <div class="bar"><i id="bpl" style="background:var(--liq);width:0"></i><i id="bpg" style="background:var(--gas);width:100%"></i></div>
+        <div class="barlab"><span>\(\ell = \Delta u + P\Delta v\)</span><span id="uLab">—</span></div>
+        <div class="bar"><i id="bu" style="background:var(--mix);width:0"></i><i id="bw" style="background:var(--meta);width:0"></i></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- column 2: P-v and G(v), same v axis -->
+  <div class="col">
+    <section class="panel">
+      <div class="ph"><h2>\(P\)–\(v\) isoterma <em>azalera berdinak, palanka</em></h2><span class="ref">§6 · §8 · §9.1 · §10</span></div>
+      <svg class="chart" id="cPV" aria-label="P–v diagrama"></svg>
+      <p class="cap">Marra etena: van der Waals-en isoterma hipotetikoa (gorria ezegonkorra, laranja metaegonkorra). Lerro horizontal morea: benetako isoterma, I eta II azalerak berdinak izan daitezen. Klikatu edo arrastatu diagraman egoera mugitzeko.</p>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2>\(G(v)\), \(T\) eta \(P\) finkoetan <em>minimo lehiakideak</em></h2><span class="ref">§4.1 · §4.2 · §10</span></div>
+      <svg class="chart" id="cG" aria-label="Gibbs-en potentziala bolumenaren funtzioan"></svg>
+      <p class="cap">\(g(v) = f(v) + Pv\), uneko presioan, sistemaren egoeraren mailatik neurtuta. Bola sistema da: minimo sakonenean egonkorra, altuenean metaegonkorra. \(P = P_s\) denean bi minimoak berdinak dira eta bi faseak batera daude.</p>
+    </section>
+  </div>
+
+  <!-- column 3: mu(P) and P-T -->
+  <div class="col col3">
+    <section class="panel">
+      <div class="ph"><h2>\(\mu(P)\), \(T\) finkoan <em>beheko inguratzailea</em></h2><span class="ref">§5 · §7 · §8.1</span></div>
+      <svg class="chart" id="cMU" aria-label="Potentzial kimikoa presioaren funtzioan"></svg>
+      <p class="cap">\(\mu = \int v\,dP + \phi(T)\); \(\phi(T)\) arbitrarioa da: \(\mu_s = 0\) hartu da (\(T \gt T_k\) denean, \(\mu = 0\) \(P_k\)-n). F eta M puntetan begizta; \(D \equiv O\) ebakiduran trantsizioa. Trantsizio osoan puntua ebakiduran geratzen da: \(\mu\) jarraitua, malda (\(v\)) jauzia. Laukizuzen etena: barneko irudian handituta.</p>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2>\(P\)–\(T\) fase-diagrama <em>Clapeyron</em></h2><span class="ref">§11 · §12 · §13.1</span></div>
+      <svg class="chart" id="cPT" aria-label="P–T fase-diagrama"></svg>
+      <p class="cap">Lurrun-presioaren kurba, isoterma bakoitzean azalera berdinen arauaz kalkulatua; puntu kritikoan amaitzen da. Isoterma lerro bertikala da; trantsizio osoan puntua kurbaren gainean geratzen da. Ukitzailea: \(dP/dT = \ell/(T\Delta v)\).</p>
+    </section>
+  </div>
+</div>
+
+<section class="story" style="margin-top:16px">
+  <div class="panel stage" aria-live="polite">
+    <div class="ph"><h2>Koadernoa <em>orain gertatzen ari dena</em></h2></div>
+    <h3 id="stTitle">—</h3>
+    <p id="stBody"></p>
+    <div class="refs" id="stRefs"></div>
+  </div>
+  <div class="panel">
+    <div class="ph"><h2>Gertaerak</h2><button class="chip" id="bReset">Hasieratu</button></div>
+    <ul class="log" id="log"><li class="empty" style="display:block;border:0">Konprimitu gasa: D puntuan lehen tanta agertuko da.</li></ul>
+  </div>
+</section>
+
+<div class="sechead"><h2>Lehen ordenako trantsizioaren ezaugarriak</h2><p>bakoitza argitu egiten da gertatzen ari den unean</p></div>
+<div class="features" id="features"></div>
+
+<footer>
+  <div><b>Eredua.</b> van der Waals-en egoera-ekuazio laburtua, \(\tilde P = 8\tilde T/(3\tilde v - 1) - 3/\tilde v^{2}\) (\(\tilde P = P/P_k\), \(\tilde v = v/v_k\), \(\tilde T = T/T_k\)), eta koexistentzia azalera berdinen arauaz (09. gaiaren testua, §6, §10, §12.3). Kalkuluak testuko 10.3 ataleko taulako balio guztiak berreskuratzen ditu (adibidez, \(\tilde T = 0.90\): \(\tilde P_s = 0.6470\), \(\tilde v_l = 0.6034\), \(\tilde v_g = 2.3488\); \(\Delta s = 2.010\,R\)).</div>
+  <div><b>Laborategiko unitateak.</b> SF₆-ren parametro kritikoak: \(T_k = 318.7\ \mathrm{K}\) (45.6 °C), \(P_k = 37.6\ \mathrm{bar}\); lagina 3.30 mmol (0.48 g); \(v_k = 3b = 264\ \mathrm{cm^3/mol}\). van der Waals-en ereduak ez du SF₆ zehazki deskribatzen (\(Z_k = 3/8\), benetan 0.28 inguru): forma kualitatiboki zuzena da, zenbakiak ez kuantitatiboki. Lagin garbiko modua: gasa F espinodalaraino gainase daiteke eta likidoa M-raino gainberotu (hemen \(P = 0\)-n mozten da).</div>
+  <div><b>Teklatua.</b> <span class="kbd">espazioa</span> aurrera / gelditu · <span class="kbd">←</span> <span class="kbd">→</span> pausoka (<span class="kbd">Shift</span>: handiagoa) · <span class="kbd">N</span> hurrengo geldialdia · <span class="kbd">K</span> kolpea · <span class="kbd">Home</span> hasiera. § zenbakiak 09. gaiaren testuko atalak dira.</div>
+</footer>
+
+<div class="transport" id="transport" role="region" aria-label="Prozesuaren kontrola">
+  <div class="tb">
+    <button class="btn ic" id="tStart" title="Bidearen hasierara (Home)">⏮</button>
+    <button class="btn" id="tPlayB" title="Atzera">◀ Hedatu</button>
+    <button class="btn ic" id="tPause" title="Gelditu (espazioa)">❚❚</button>
+    <button class="btn primary" id="tPlayF" title="Aurrera (espazioa)">Konprimitu ▶</button>
+    <button class="btn ic" id="tStepB" title="Pauso bat atzera (←)">‹</button>
+    <button class="btn ic" id="tStepF" title="Pauso bat aurrera (→)">›</button>
+    <button class="btn" id="tNext" title="Hurrengo geldialdiraino joan eta gelditu (N)">Hurrengo geldialdia ⇥</button>
+  </div>
+  <div class="tscrub"><div class="tpath" id="tPath">Isoterma</div><svg id="scrub" aria-label="Bidea: arrastatu egoera mugitzeko"></svg></div>
+  <div class="topt">
+    <select id="speed" aria-label="Abiadura"><option value="0.5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option></select>
+    <label class="chk" for="tAuto"><input type="checkbox" id="tAuto" checked> Gelditu gertaeretan</label>
+    <button class="btn knock" id="bKnock" disabled title="Ontziari kolpe txiki bat: nukleazioa abiarazten du (K)">Kolpe txiki bat</button>
+  </div>
+  <div class="tstatus" id="tStatus" aria-live="polite"></div>
+</div>
+</div>
+
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']] },
+  svg: { fontCache: 'none' },
+  options: { enableMenu: false },
+  startup: { typeset: false, ready() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(() => { window.__texReady = true; if (window.__onTex) window.__onTex(); }); } },
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<script>
+'use strict';
+// Reduced van der Waals fluid: P = 8T/(3v-1) - 3/v^2   (chapter 09, eq. vdw-laburtua)
+// Shared by the page (inlined at build) and by tools/check_vdw.mjs.
+const VDW = (() => {
+  const P = (v, T) => 8 * T / (3 * v - 1) - 3 / (v * v);
+  const dPdv = (v, T) => -24 * T / ((3 * v - 1) ** 2) + 6 / (v ** 3);
+  // f(v) + phi(T), in units of Pk vk:  P = -df/dv
+  const f = (v, T) => -(8 * T / 3) * Math.log(3 * v - 1) - 3 / v;
+  // mu = f + P v  (Gibbs-Duhem integrated along the isotherm), phi(T) dropped
+  const mu = (v, T) => f(v, T) + P(v, T) * v;
+  const bisect = (g, a, b, n = 80) => {
+    let ga = g(a);
+    for (let i = 0; i < n; i++) {
+      const m = 0.5 * (a + b), gm = g(m);
+      if ((gm > 0) === (ga > 0)) { a = m; ga = gm; } else b = m;
+    }
+    return 0.5 * (a + b);
+  };
+  // spinodal: 4 T v^3 = (3v-1)^2 ; M (minimum, liquid side) and F (maximum, gas side)
+  const spinodal = (T) => {
+    if (T >= 1) return null;
+    const h = (v) => 4 * T * v ** 3 - (3 * v - 1) ** 2;
+    const vM = bisect(h, 1 / 3 + 1e-9, 1);
+    const vF = bisect(h, 1, 50);
+    return { vM, vF, PM: P(vM, T), PF: P(vF, T) };
+  };
+  // the three roots of P(v,T) = p in the loop
+  const roots = (p, T, sp) => {
+    const g = (v) => P(v, T) - p;
+    return [bisect(g, 1 / 3 + 1e-12, sp.vM), bisect(g, sp.vM, sp.vF), bisect(g, sp.vF, 400)];
+  };
+  // equal areas: mu(v_l) = mu(v_g) at the same pressure
+  const cache = new Map();
+  const maxwell = (T) => {
+    if (T >= 1) return null;
+    const key = T.toFixed(6);
+    if (cache.has(key)) return cache.get(key);
+    const sp = spinodal(T);
+    const lo = Math.max(sp.PM, 1e-9), hi = sp.PF;
+    const g = (p) => { const r = roots(p, T, sp); return mu(r[0], T) - mu(r[2], T); };
+    const Ps = bisect(g, lo + 1e-12, hi - 1e-12, 90);
+    const r = roots(Ps, T, sp);
+    const out = { T, Ps, vl: r[0], vg: r[2], vK: r[1], ...sp };
+    cache.set(key, out);
+    return out;
+  };
+  // latent heat per mole, in units of R Tk:  l = T ds,  ds = R ln((3vg-1)/(3vl-1))
+  const latent = (T) => { const m = maxwell(T); return m ? T * Math.log((3 * m.vg - 1) / (3 * m.vl - 1)) : 0; };
+  return { P, dPdv, f, mu, spinodal, maxwell, latent, bisect };
+})();
+if (typeof module !== 'undefined') module.exports = VDW;
+
+
+// ---------- units and limits ----------
+const U = { Tk: 318.7, Pk: 37.6, vk: 264.3, N: 3.30e-3, R: 8.314 };
+const ML_PER_V = U.N * U.vk;              // mL per unit of v/vk  (0.872)
+const PKVK_J = U.Pk * 1e5 * U.vk * 1e-6;  // J per (P/Pk)(v/vk) per mole
+const VMAX = 4.6, PMAX = 58 / U.Pk, TMIN = 0.80, TMAX = 1.10;
+const XV = [0.35, 4.8];                   // v axis of P-v and G(v)
+const mL = v => v * ML_PER_V;
+const degC = T => T * U.Tk - 273.15;
+const bar = P => P * U.Pk;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const f = (x, d) => (Number.isFinite(x) ? x.toFixed(d) : '∞');
+const approach = (x, t, s) => (Math.abs(t - x) <= s ? t : x + Math.sign(t - x) * s);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- LaTeX: MathJax SVG, one cached render per formula ----------
+const TEX = { ready: false, cache: new Map() };
+function texGlyph(tex) {
+  if (!TEX.ready) return null;
+  let g = TEX.cache.get(tex);
+  if (g) return g;
+  try {
+    const node = MathJax.tex2svg(tex, { display: false }), svg = node.querySelector('svg');
+    if (!svg || node.querySelector('[data-mjx-error]')) throw new Error('tex');
+    g = { vb: svg.getAttribute('viewBox').split(/\s+/).map(Number), inner: svg.innerHTML, html: svg.outerHTML };
+  } catch (e) { g = { err: true }; }
+  if (TEX.cache.size > 5000) TEX.cache.clear();
+  TEX.cache.set(tex, g);
+  return g;
+}
+const GREEK = { mu: 'μ', kappa: 'κ', Delta: 'Δ', rho: 'ρ', ell: 'ℓ', phi: 'φ', infty: '∞', to: '→', cdot: '·', gt: '>', lt: '<', equiv: '≡', int: '∫', circ: '°', uparrow: '↑', downarrow: '↓', leftarrow: '←', approx: '≈', le: '≤', ge: '≥' };
+const plain = tex => tex.replace(/\\(?:text|mathrm)\{([^}]*)\}/g, '$1').replace(/\\([A-Za-z]+)/g, (m, w) => GREEK[w] ?? '').replace(/\\[,;: ]|\\quad/g, ' ').replace(/[{}^_]/g, '');
+// inline TeX inside HTML text: $...$ marks math
+const mx = tex => { const g = texGlyph(tex); return g && !g.err ? `<span class="tx">${g.html}</span>` : `<i>${plain(tex)}</i>`; };
+const md = str => str.replace(/\$([^$]+)\$/g, (_, t) => mx(t));
+// TeX label inside an SVG figure: baseline at (x, y), anchored like <text>; o.rot rotates about (x, y)
+function tl(x, y, tex, o = {}) {
+  const size = o.size || 13, col = o.color || 'var(--ink-2)', an = o.anchor || 'start', g = texGlyph(tex);
+  const X = o.rot ? 0 : x, Y = o.rot ? 0 : y;
+  let out;
+  if (g && !g.err) {
+    const k = size / 1000, w = g.vb[2] * k, h = g.vb[3] * k, dx = an === 'middle' ? -w / 2 : an === 'end' ? -w : 0;
+    out = `<svg x="${(X + dx).toFixed(1)}" y="${(Y + g.vb[1] * k).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="${g.vb.join(' ')}" overflow="visible" style="color:${col}">${g.inner}</svg>`;
+  } else out = `<text x="${X}" y="${Y}" text-anchor="${an}" style="font:italic ${size}px var(--serif);fill:${col}">${plain(tex)}</text>`;
+  return o.rot ? `<g transform="translate(${x} ${y}) rotate(${o.rot})">${out}</g>` : out;
+}
+
+function vMin(T) {
+  const hi = T < 1 ? VDW.spinodal(T).vM : 8;
+  return VDW.bisect(v => VDW.P(v, T) - PMAX, 1 / 3 + 1e-9, hi, 60);
+}
+// unique root of P(v,T)=p on the requested side ('liq' or 'gas') of the loop
+function solveV(p, T, side) {
+  if (T >= 1) return VDW.bisect(v => VDW.P(v, T) - p, 1 / 3 + 1e-9, 400);
+  const s = VDW.spinodal(T);
+  if (side === 'liq' || p > s.PF) return VDW.bisect(v => VDW.P(v, T) - p, 1 / 3 + 1e-9, s.vM);
+  return VDW.bisect(v => VDW.P(v, T) - p, s.vF, 400);
+}
+// stationary points of g(v) = f(v) + p v  ->  roots of P(v,T) = p
+function gRoots(p, T) {
+  if (T < 1) {
+    const s = VDW.spinodal(T);
+    if (p > s.PM && p < s.PF) {
+      const g = v => VDW.P(v, T) - p;
+      return { mins: [VDW.bisect(g, 1 / 3 + 1e-9, s.vM), VDW.bisect(g, s.vF, 400)], max: VDW.bisect(g, s.vM, s.vF) };
+    }
+  }
+  return { mins: [solveV(p, T, p > 1 ? 'liq' : 'gas')], max: null };
+}
+const Fint = (v, T) => (8 * T / 3) * Math.log(3 * v - 1) + 3 / v; // ∫P dv
+
+// ---------- state ----------
+const S = {
+  T: 0.90, v: VMAX, mode: 'eq', branch: 'gas',
+  TT: 0.90, vT: VMAX, vRate: 2.0, TRate: 0.15, speed: 1,
+  s: 0, sT: 0, play: 0, lastPlay: 1, playTo: null, autoPause: true, pauseMsg: null, lastDir: -1,
+  seen: new Set(), events: [], kinkAt: -1e9, t: 0,
+};
+
+function eqBranch(T, v) {
+  if (T >= 1) return 'sc';
+  const m = VDW.maxwell(T);
+  return v >= m.vg ? 'gas' : v <= m.vl ? 'liq' : 'mix';
+}
+function nextBranch(prev, T, v) {
+  const b = eqBranch(T, v);
+  if (b !== 'mix' || S.mode === 'eq') return { b };
+  const sp = VDW.spinodal(T);
+  if (prev === 'gas' || prev === 'gasM') return v > sp.vF ? { b: 'gasM' } : { b: 'mix', ev: 'nucF' };
+  if (prev === 'liq' || prev === 'liqM') return (v < sp.vM && VDW.P(v, T) > 0) ? { b: 'liqM' } : { b: 'mix', ev: 'nucM' };
+  return { b: 'mix' };
+}
+function step(T, v) {
+  const prev = S.branch, Tprev = S.T, vPrev = S.v;
+  if (v !== vPrev) S.lastDir = Math.sign(v - vPrev);
+  S.T = T; S.v = v;
+  const r = nextBranch(prev, T, v);
+  S.branch = r.b;
+  if (r.ev) fire(r.ev);
+  else if (prev !== r.b) {
+    const k = ({ 'gas>mix': 'D_in', 'mix>liq': 'O_out', 'liq>mix': 'O_in', 'mix>gas': 'D_out', 'gas>gasM': 'gasM', 'liq>liqM': 'liqM' })[prev + '>' + r.b];
+    if (k) fire(k);
+    if (prev === 'sc' && r.b !== 'sc') fire('Tk_down');
+    if (prev !== 'sc' && r.b === 'sc') fire('Tk_up');
+  }
+  if (S.branch === 'mix' && Tprev !== T && Tprev < 1) S.seen.add('clap');
+}
+function resetState(T, v, keepLog) {
+  S.T = S.TT = T; S.v = S.vT = v; S.branch = eqBranch(T, v);
+  S.play = 0; S.playTo = null; S.pauseMsg = null;
+  VIS.liqMl = null; VIS.lastXl = null; VIS.drops.length = 0; VIS.callouts.length = 0;
+  SM.needInit = true; SM.firstDrop = null; SM.mark = false; SM.fogUntil = 0;
+  if (!keepLog) { S.events = []; renderLog(); }
+}
+
+// ---------- events ----------
+const EV = {
+  D_in:   { pt: 'D', txt: 'Lehen tanta: kondentsazioa hasten da' },
+  O_out:  { pt: 'O', txt: 'Azken burbuila desagertu da: likidoa' },
+  O_in:   { pt: 'O', txt: 'Lehen burbuila: lurruntzea hasten da' },
+  D_out:  { pt: 'D', txt: 'Azken tanta lurrundu da: gasa' },
+  gasM:   { pt: 'D', txt: '$P \\gt P_s$ eta tantarik ez: lurrun gainasea' },
+  liqM:   { pt: 'O', txt: '$P \\lt P_s$ eta burbuilarik ez: likido gainberotua' },
+  nucF:   { pt: 'F', txt: 'Espinodala: kondentsazio bortitza, lainoa' },
+  nucM:   { pt: 'M', txt: 'Espinodala: irakite bortitza' },
+  knockF: { pt: '⚡', txt: 'Kolpea: nukleoak, lurruna bat-batean kondentsatzen da' },
+  knockM: { pt: '⚡', txt: 'Kolpea: burbuilak, likidoa bat-batean irakiten du' },
+  Tk_up:  { pt: '$T_k$', txt: '$T_k$ gainditu da: meniskoa desagertu da' },
+  Tk_down:{ pt: '$T_k$', txt: '$T_k$-tik behera: meniskoa agertzen da' },
+  crit:   { pt: 'K', txt: 'Opaleszentzia kritikoa' },
+  around: { pt: '↻', txt: 'Likidotik gasera, meniskorik gabe' },
+};
+function fire(k) {
+  const D = derive();
+  S.events.unshift({ k, P: D.P, V: mL(S.v), T: S.T, id: Math.random() });
+  if (S.events.length > 9) S.events.pop();
+  if (['D_in', 'O_out', 'O_in', 'D_out', 'nucF', 'nucM', 'knockF', 'knockM'].includes(k)) { S.kinkAt = S.t; S.seen.add('kink'); }
+  if (k === 'crit') S.seen.add('crit');
+  if (k === 'around') S.seen.add('around');
+  VIS.onEvent(k, D);
+  renderLog(true);
+  if (S.play && S.autoPause && PAUSE_EV.has(k)) pause(k);
+}
+const PAUSE_EV = new Set(['D_in', 'O_out', 'O_in', 'D_out', 'gasM', 'liqM', 'nucF', 'nucM', 'Tk_up', 'Tk_down', 'crit']);
+function knock() {
+  if (S.branch === 'gasM') { S.branch = 'mix'; fire('knockF'); }
+  else if (S.branch === 'liqM') { S.branch = 'mix'; fire('knockM'); }
+}
+
+// ---------- derived quantities ----------
+function derive() {
+  const T = S.T, v = S.v, b = S.branch;
+  const m = T < 1 ? VDW.maxwell(T) : null, sp = T < 1 ? VDW.spinodal(T) : null;
+  let P, xg = null, xl = null;
+  if (b === 'mix') { P = m.Ps; xg = (v - m.vl) / (m.vg - m.vl); xl = 1 - xg; } else P = VDW.P(v, T);
+  const kap = b === 'mix' ? Infinity : -1 / (v * VDW.dPdv(v, T)); // units 1/Pk
+  const ell = m ? VDW.latent(T) : 0;                              // units R Tk
+  const ellJ = ell * U.R * U.Tk;
+  const dv = m ? m.vg - m.vl : 0;
+  const workJ = m ? m.Ps * dv * PKVK_J : 0;
+  let slopeCurve = null, slopeClap = null;
+  if (m) {
+    const h = Math.min(1e-4, (1 - T) / 3);
+    slopeCurve = (VDW.maxwell(T + h).Ps - VDW.maxwell(T - h).Ps) / (2 * h);
+    slopeClap = (8 / 3) * Math.log((3 * m.vg - 1) / (3 * m.vl - 1)) / dv;
+  }
+  const mu = b === 'mix' ? 0 : VDW.mu(v, T) - muRef(T);
+  // densities of what is in the capillary
+  const rhoL = b === 'mix' ? 1 / m.vl : null, rhoG = b === 'mix' ? 1 / m.vg : null;
+  const rho = 1 / v;
+  // criticality (opalescence) from closeness to Tk and to the critical density
+  const rhoEff = b === 'mix' ? 0.5 * (rhoL + rhoG) : rho;
+  const zeta = clamp(1 - Math.abs(T - 1) / 0.03, 0, 1) * Math.exp(-(((rhoEff - 1) / 0.33) ** 2));
+  return { T, v, b, P, m, sp, xg, xl, kap, ell, ellJ, dv, workJ, slopeCurve, slopeClap, mu, rhoL, rhoG, rho, zeta };
+}
+const PHASE = {
+  gas:  { name: 'gasa', c: 'var(--gas)' },
+  gasM: { name: 'lurrun gainasea', c: 'var(--meta)' },
+  mix:  { name: 'gasa + likidoa', c: 'var(--mix)' },
+  liq:  { name: 'likidoa', c: 'var(--liq)' },
+  liqM: { name: 'likido gainberotua', c: 'var(--meta)' },
+  sc:   { name: 'fluido superkritikoa', c: 'var(--sc)' },
+};
+
+// ---------- small SVG helpers ----------
+function ticks(a, b, n) {
+  const s0 = (b - a) / n, mag = 10 ** Math.floor(Math.log10(s0)), e = s0 / mag;
+  const st = (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1) * mag, out = [];
+  for (let t = Math.ceil(a / st - 1e-9) * st; t <= b + 1e-9; t += st) out.push(+t.toFixed(10));
+  return out;
+}
+const ratio = b => `<tspan font-style="italic">${b}</tspan>/<tspan font-style="italic">${b}</tspan><tspan baseline-shift="sub" font-size="75%">k</tspan>`;
+const sub = (base, s, it = true) => `<tspan font-style="${it ? 'italic' : 'normal'}">${base}</tspan><tspan baseline-shift="sub" font-size="75%">${s}</tspan>`;
+class Chart {
+  constructor(id, o) { this.svg = document.getElementById(id); this.o = o; this.id = id; }
+  layout() {
+    const w = Math.max(260, Math.round(this.svg.getBoundingClientRect().width || this.svg.parentNode.clientWidth));
+    const h = Math.round(clamp(w * this.o.aspect, this.o.minH, this.o.maxH));
+    this.W = w; this.H = h;
+    this.svg.setAttribute('viewBox', `0 0 ${w} ${h}`); this.svg.style.height = h + 'px';
+    const m = this.o.m; this.x0 = m.l; this.x1 = w - m.r; this.y0 = h - m.b; this.y1 = m.t;
+  }
+  dom(xa, xb, ya, yb) { this.xa = xa; this.xb = xb; this.ya = ya; this.yb = yb; }
+  sx(x) { return this.x0 + (x - this.xa) / (this.xb - this.xa) * (this.x1 - this.x0); }
+  sy(y) { return this.y0 - (y - this.ya) / (this.yb - this.ya) * (this.y0 - this.y1); }
+  ix(px) { return this.xa + (px - this.x0) / (this.x1 - this.x0) * (this.xb - this.xa); }
+  path(pts) {
+    let d = '', pen = false; const lo = this.ya - (this.yb - this.ya) * 0.6, hi = this.yb + (this.yb - this.ya) * 0.6;
+    for (const [x, y] of pts) {
+      if (!Number.isFinite(y) || y < lo || y > hi) { pen = false; continue; }
+      d += (pen ? 'L' : 'M') + this.sx(x).toFixed(1) + ' ' + this.sy(y).toFixed(1); pen = true;
+    }
+    return d;
+  }
+  frame(xl, yl, opt = {}) {
+    const c = this, xt = opt.xt || ticks(c.xa, c.xb, 6), yt = opt.yt || ticks(c.ya, c.yb, 5);
+    const tk = { size: 11.5, color: 'var(--muted)' }, tk2 = { size: 10.5, color: 'var(--faint)' };
+    let s = `<defs><clipPath id="${c.id}clip"><rect x="${c.x0}" y="${c.y1}" width="${c.x1 - c.x0}" height="${c.y0 - c.y1}"/></clipPath></defs>`;
+    for (const t of yt) s += `<line class="grid" x1="${c.x0}" x2="${c.x1}" y1="${c.sy(t)}" y2="${c.sy(t)}"/>` + tl(c.x0 - 6, c.sy(t) + 4, String(opt.yf ? opt.yf(t) : t), { ...tk, anchor: 'end' });
+    for (const t of xt) s += `<line class="grid" y1="${c.y1}" y2="${c.y0}" x1="${c.sx(t)}" x2="${c.sx(t)}"/>` + tl(c.sx(t), c.y0 + 16, String(opt.xf ? opt.xf(t) : t), { ...tk, anchor: 'middle' });
+    s += `<line class="ax" x1="${c.x0}" x2="${c.x1}" y1="${c.y0}" y2="${c.y0}"/><line class="ax" x1="${c.x0}" x2="${c.x0}" y1="${c.y1}" y2="${c.y0}"/>`;
+    s += tl(c.x1, c.y0 + 33, xl, { size: 14.5, anchor: 'end' });
+    s += tl(c.x0 - 34, c.y1 + 2, yl, { size: 14.5, anchor: 'end', rot: -90 });
+    if (opt.top) for (const [val, lab] of opt.top) { const x = c.sx(val); if (x >= c.x0 - 1 && x <= c.x1 + 1) s += `<line class="ax" x1="${x}" x2="${x}" y1="${c.y1}" y2="${c.y1 - 4}"/>` + tl(x, c.y1 - 7, String(lab), { ...tk2, anchor: 'middle' }); }
+    if (opt.right) for (const [val, lab] of opt.right) { const y = c.sy(val); if (y >= c.y1 - 1 && y <= c.y0 + 1) s += `<line class="ax" x1="${c.x1}" x2="${c.x1 + 4}" y1="${y}" y2="${y}"/>` + tl(c.x1 + 7, y + 3.5, String(lab), tk2); }
+    if (opt.topLab) s += tl(c.x1, c.y1 - 21, opt.topLab, { size: 11.5, color: 'var(--faint)', anchor: 'end' });
+    if (opt.rightLab) s += tl(c.x1 + 33, c.y1, opt.rightLab, { size: 11.5, color: 'var(--faint)', rot: 90 });
+    return s;
+  }
+}
+const charts = {
+  pv: new Chart('cPV', { aspect: 0.56, minH: 260, maxH: 400, m: { l: 50, r: 44, t: 30, b: 38 } }),
+  g:  new Chart('cG',  { aspect: 0.36, minH: 190, maxH: 260, m: { l: 50, r: 44, t: 14, b: 38 } }),
+  mu: new Chart('cMU', { aspect: 0.72, minH: 230, maxH: 340, m: { l: 50, r: 16, t: 14, b: 38 } }),
+  pt: new Chart('cPT', { aspect: 0.72, minH: 240, maxH: 350, m: { l: 50, r: 44, t: 30, b: 38 } }),
+};
+
+// precomputed coexistence (dome) and P-T curve
+const DOME = [];
+(() => {
+  for (let i = 0; i <= 120; i++) { const T = 0.60 + 0.3999 * (1 - (1 - i / 120) ** 2); DOME.push(VDW.maxwell(T)); }
+})();
+function isoPts(T, a = 0.345, b = XV[1]) {
+  const pts = []; const n = 340;
+  for (let i = 0; i <= n; i++) { const u = i / n; const v = 1 / 3 + (a - 1 / 3) * Math.pow((b - 1 / 3) / (a - 1 / 3), u); pts.push([v, VDW.P(v, T)]); }
+  return pts;
+}
+const seg = (pts, a, b) => pts.filter(([v]) => v >= a && v <= b);
+
+// ---------- static chart layers ----------
+const STATIC = { T: null };
+function buildPV() {
+  const c = charts.pv, T = S.T; c.layout(); c.dom(XV[0], XV[1], 0, 1.6);
+  const m = T < 1 ? VDW.maxwell(T) : null, sp = T < 1 ? VDW.spinodal(T) : null;
+  let s = c.frame('v/v_k', 'P/P_k', {
+    top: [1, 2, 3, 4].map(x => [x / ML_PER_V, x]), topLab: '\\mathrm{mL}',
+    right: [0, 10, 20, 30, 40, 50, 60].map(x => [x / U.Pk, x]), rightLab: '\\mathrm{bar}',
+  });
+  s += `<g clip-path="url(#cPVclip)">`;
+  // dome (metastable) and spinodal (unstable) regions
+  const dome = DOME.map(d => [d.vl, d.Ps]).concat([[1, 1]]).concat(DOME.slice().reverse().map(d => [d.vg, d.Ps]));
+  s += `<path d="${c.path(dome)}Z" fill="var(--meta)" opacity=".10"/>`;
+  const spn = []; for (let i = 0; i <= 200; i++) { const v = 2 / 3 + (XV[1] - 2 / 3) * (i / 200) ** 1.6; spn.push([v, (3 * v - 2) / v ** 3]); }
+  s += `<path d="${c.path(spn)}L${c.sx(XV[1])} ${c.sy(0)}L${c.sx(2 / 3)} ${c.sy(0)}Z" fill="var(--unst)" opacity=".09"/>`;
+  s += `<path d="${c.path(dome)}" fill="none" stroke="var(--mix)" stroke-width="1.2" opacity=".55"/>`;
+  s += `<path d="${c.path(spn)}" fill="none" stroke="var(--unst)" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/>`;
+  // isotherm family
+  for (const Ti of [0.80, 0.85, 0.90, 0.95, 1.05, 1.10]) {
+    if (Math.abs(Ti - T) < 0.004) continue;
+    s += `<path d="${c.path(isoPts(Ti))}" fill="none" stroke="var(--faint)" stroke-width=".8" opacity=".55"/>`;
+  }
+  s += `<path d="${c.path(isoPts(1))}" fill="none" stroke="var(--crit)" stroke-width="1" opacity=".55"/>`;
+  s += `<line x1="${c.x0}" x2="${c.x1}" y1="${c.sy(PMAX)}" y2="${c.sy(PMAX)}" stroke="var(--faint)" stroke-dasharray="1 4"/>`;
+  // current isotherm
+  const pts = isoPts(T, Math.min(0.345, vMin(T)));
+  if (m) {
+    // equal areas
+    const I = seg(pts, m.vK, m.vg), II = seg(pts, m.vl, m.vK);
+    s += `<path d="${c.path(I)}L${c.sx(m.vK)} ${c.sy(m.Ps)}Z" fill="var(--mix)" opacity=".18"/>`;
+    s += `<path d="${c.path(II)}L${c.sx(m.vK)} ${c.sy(m.Ps)}Z" fill="var(--mix)" opacity=".18"/>`;
+    const dash = 'stroke-dasharray="5 4"';
+    s += `<path d="${c.path(seg(pts, 0, m.vl))}" fill="none" stroke="var(--liq)" stroke-width="2.4"/>`;
+    s += `<path d="${c.path(seg(pts, m.vl, sp.vM))}" fill="none" stroke="var(--meta)" stroke-width="1.6" ${dash}/>`;
+    s += `<path d="${c.path(seg(pts, sp.vM, sp.vF))}" fill="none" stroke="var(--unst)" stroke-width="1.6" ${dash}/>`;
+    s += `<path d="${c.path(seg(pts, sp.vF, m.vg))}" fill="none" stroke="var(--meta)" stroke-width="1.6" ${dash}/>`;
+    s += `<path d="${c.path(seg(pts, m.vg, 99))}" fill="none" stroke="var(--gas)" stroke-width="2.4"/>`;
+    s += `<line x1="${c.sx(m.vl)}" x2="${c.sx(m.vg)}" y1="${c.sy(m.Ps)}" y2="${c.sy(m.Ps)}" stroke="var(--mix)" stroke-width="2.6"/>`;
+  } else {
+    s += `<path d="${c.path(pts)}" fill="none" stroke="var(--sc)" stroke-width="2.4"/>`;
+  }
+  s += `</g>`;
+  if (m) {
+    const AI = (Fint(m.vg, T) - Fint(m.vK, T)) - m.Ps * (m.vg - m.vK);
+    const AII = m.Ps * (m.vK - m.vl) - (Fint(m.vK, T) - Fint(m.vl, T));
+    const lab = (v, P, t, dx = 0, dy = -7, anchor = 'middle') => `<circle cx="${c.sx(v)}" cy="${c.sy(P)}" r="2.6" fill="var(--ink)"/>` + tl(c.sx(v) + dx, c.sy(P) + dy, t, { size: 14, anchor, color: 'var(--ink)' });
+    s += lab(m.vg, m.Ps, 'D', 6, -6, 'start') + lab(m.vl, m.Ps, 'O', -6, -6, 'end') + lab(m.vK, m.Ps, 'K', 0, 16);
+    s += lab(sp.vF, sp.PF, 'F');
+    if (sp.PM >= 0.02) s += lab(sp.vM, sp.PM, 'M', 0, 17);
+    else s += tl(c.sx(sp.vM), c.y0 - 5, 'M\\downarrow', { size: 14, anchor: 'middle', color: 'var(--ink)' });
+    const yI = c.sy(m.Ps + 0.4 * (sp.PF - m.Ps)), yII = c.sy(Math.max(m.Ps - 0.45 * (m.Ps - Math.max(sp.PM, 0)), 0.03));
+    s += tl(c.sx((m.vK + m.vg) / 2), yI + 4, '\\mathrm{I}', { size: 14, anchor: 'middle', color: 'var(--mix)' });
+    s += tl(c.sx((m.vl + m.vK) / 2), yII + 4, '\\mathrm{II}', { size: 14, anchor: 'middle', color: 'var(--mix)' });
+    s += tl(c.x1 - 6, c.sy(1.24), `\\mathrm{I} = ${f(AI, 4)},\\quad \\mathrm{II} = ${f(AII, 4)}\\quad (P_k v_k)`, { size: 12.5, anchor: 'end', color: 'var(--muted)' });
+  }
+  s += tl(c.x1 - 6, c.sy(1.345), `T/T_k = ${f(T, 3)}\\quad ${f(degC(T), 1)}\\,{}^{\\circ}\\mathrm{C}`, { size: 13.5, anchor: 'end', color: 'var(--ink)' });
+  s += tl(c.sx(1.02), c.sy(1.06), 'T = T_k', { size: 12.5, color: 'var(--crit)' });
+  s += tl(c.x1 - 6, c.sy(PMAX) + 14, '\\text{manometroaren muga (58 bar)}', { size: 12, anchor: 'end', color: 'var(--muted)' });
+  s += `<g id="pvDyn" clip-path="url(#cPVclip)"></g><g id="pvDyn2"></g>`;
+  c.svg.innerHTML = s;
+}
+function buildMU() {
+  // Main plot: the whole isotherm the wheel can reach, so the state is always inside (text, fig. 4b).
+  // Inset: the loop magnified (fig. 4c), drawn where the curve never goes (high P, low mu).
+  const c = charts.mu, T = S.T; c.layout();
+  const m = T < 1 ? VDW.maxwell(T) : null, sp = T < 1 ? VDW.spinodal(T) : null, ref = muRef(T);
+  const pa = Math.max(0, Math.min(VDW.P(VMAX, T), m ? m.Ps : 9) - 0.05), pb = PMAX + 0.04;
+  let za = pa, zb = pb;
+  if (m) { const lo = Math.max(sp.PM, m.Ps - 0.5), span = sp.PF - lo; za = lo - 0.25 * span; zb = sp.PF + 0.25 * span; }
+  const all = [];
+  for (let i = 0; i <= 1200; i++) { const v = 1 / 3 + 0.004 * Math.pow(30 / 0.004, i / 1200), P = VDW.P(v, T); if (P >= Math.min(pa, za) - 0.02 && P <= pb + 0.02) all.push([v, P, VDW.mu(v, T) - ref]); }
+  const yr = (a, b) => { const ys = all.filter(p => p[1] >= a && p[1] <= b).map(p => p[2]); let lo = Math.min(...ys), hi = Math.max(...ys); const pad = (hi - lo) * 0.08; return [lo - pad, hi + pad]; };
+  const [ya, yb] = yr(pa, pb);
+  c.dom(pa, pb, ya, yb);
+  let s = c.frame('P/P_k', '\\mu - \\mu_s\\ \\ (P_k v_k)', { yt: ticks(ya, yb, 4), xt: ticks(pa, pb, 5) });
+  const pathXY = (pts, X, Y, y0, y1) => { let d = '', pen = false; for (const [, P, mu] of pts) { const yy = Y(mu); if (!(yy > y1 - 40 && yy < y0 + 40)) { pen = false; continue; } d += (pen ? 'L' : 'M') + X(P).toFixed(1) + ' ' + yy.toFixed(1); pen = true; } return d; };
+  const branches = (X, Y, y0, y1, w) => {
+    if (!m) return `<path d="${pathXY(all, X, Y, y0, y1)}" fill="none" stroke="var(--sc)" stroke-width="${w}"/>`;
+    const br = (a, b) => all.filter(p => p[0] >= a && p[0] <= b), dsh = 'stroke-dasharray="5 4"';
+    return `<path d="${pathXY(br(sp.vM, sp.vF), X, Y, y0, y1)}" fill="none" stroke="var(--unst)" stroke-width="1.5" ${dsh}/>`
+      + `<path d="${pathXY(br(m.vl, sp.vM), X, Y, y0, y1)}" fill="none" stroke="var(--meta)" stroke-width="1.5" ${dsh}/>`
+      + `<path d="${pathXY(br(sp.vF, m.vg), X, Y, y0, y1)}" fill="none" stroke="var(--meta)" stroke-width="1.5" ${dsh}/>`
+      + `<path d="${pathXY(br(0, m.vl), X, Y, y0, y1)}" fill="none" stroke="var(--liq)" stroke-width="${w}"/>`
+      + `<path d="${pathXY(br(m.vg, 99), X, Y, y0, y1)}" fill="none" stroke="var(--gas)" stroke-width="${w}"/>`;
+  };
+  s += `<g clip-path="url(#cMUclip)">` + branches(P => c.sx(P), mu => c.sy(mu), c.y0, c.y1, 2.6) + `</g>`;
+  c.zoom = null;
+  if (m) {
+    const [zya, zyb] = yr(za, zb);
+    const rx0 = clamp(c.sx(za), c.x0, c.x1), rx1 = clamp(c.sx(zb), c.x0, c.x1), ry0 = clamp(c.sy(zya), c.y1, c.y0), ry1 = clamp(c.sy(zyb), c.y1, c.y0);
+    s += `<rect x="${rx0}" y="${ry1}" width="${rx1 - rx0}" height="${ry0 - ry1}" fill="none" stroke="var(--ink-2)" stroke-dasharray="3 3" opacity=".7"/>`;
+    const ix1 = c.x1 - 6, ix0 = c.x0 + (c.x1 - c.x0) * 0.47, iy0 = c.y0 - 6, iy1 = c.y0 - (c.y0 - c.y1) * 0.52;
+    const X = P => ix0 + (P - za) / (zb - za) * (ix1 - ix0), Y = mu => iy0 - (mu - zya) / (zyb - zya) * (iy0 - iy1);
+    s += `<path d="M${rx1} ${ry0} L${ix0} ${iy1} M${rx1} ${ry1} L${ix1} ${iy1}" stroke="var(--faint)" stroke-width=".8" stroke-dasharray="2 3" fill="none"/>`;
+    s += `<defs><clipPath id="cMUz"><rect x="${ix0}" y="${iy1}" width="${ix1 - ix0}" height="${iy0 - iy1}"/></clipPath></defs>`;
+    s += `<rect x="${ix0}" y="${iy1}" width="${ix1 - ix0}" height="${iy0 - iy1}" fill="var(--surface)" stroke="var(--ink-2)" stroke-width="1"/>`;
+    s += `<line x1="${X(m.Ps)}" x2="${X(m.Ps)}" y1="${iy1}" y2="${iy0}" stroke="var(--line)" stroke-dasharray="2 3"/>`;
+    s += `<g clip-path="url(#cMUz)">` + branches(X, Y, iy0, iy1, 2.2) + `</g>`;
+    const L = (v, t, dx, dy, an = 'middle') => { const x = X(VDW.P(v, T)) + dx, y = Y(VDW.mu(v, T) - ref) + dy; return (x > ix0 && x < ix1 && y > iy1 + 8 && y < iy0) ? tl(x, y, t, { size: 13, anchor: an, color: 'var(--ink)' }) : ''; };
+    s += L(sp.vF, 'F', 6, 4, 'start') + L(sp.vM, 'M', -6, 4, 'end') + L(m.vl, 'D \\equiv O', 0, 17);
+    s += tl(ix0 + 5, iy1 + 13, '\\text{begizta, handituta}', { size: 11.5, color: 'var(--muted)' });
+    c.zoom = { za, zb, zya, zyb, ix0, ix1, iy0, iy1, X, Y };
+    s += tl(c.x0 + 8, c.y1 + 15, '\\text{gas-adarra: malda } (v) \\text{ handia}', { size: 12, color: 'var(--gas)' }) + tl(c.x0 + 8, c.y1 + 31, '\\text{likido-adarra: malda txikia}', { size: 12, color: 'var(--liq)' });
+  } else s += tl(c.x0 + 8, c.y1 + 15, 'T \\gt T_k\\text{: begiztarik ez}', { size: 12, color: 'var(--muted)' });
+  s += `<g id="muDyn"></g>`;
+  c.svg.innerHTML = s;
+}
+function buildPT() {
+  const c = charts.pt; c.layout(); c.dom(0.78, 1.12, 0, 1.6);
+  let s = c.frame('T/T_k', 'P/P_k', {
+    xt: [0.8, 0.85, 0.9, 0.95, 1, 1.05, 1.1].map(x => +x.toFixed(2)),
+    top: [-10, 0, 10, 20, 30, 40, 50, 60, 70].map(x => [(x + 273.15) / U.Tk, x]), topLab: '{}^{\\circ}\\mathrm{C}',
+    right: [0, 10, 20, 30, 40, 50, 60].map(x => [x / U.Pk, x]), rightLab: '\\mathrm{bar}',
+  });
+  s += `<g clip-path="url(#cPTclip)">`;
+  const curve = DOME.filter(d => d.T >= 0.77).map(d => [d.T, d.Ps]).concat([[1, 1]]);
+  const spF = [], spM = []; for (let i = 0; i <= 80; i++) { const T = 0.77 + (0.99999 - 0.77) * (1 - (1 - i / 80) ** 2); const q = VDW.spinodal(T); spF.push([T, q.PF]); spM.push([T, q.PM]); }
+  spF.push([1, 1]); spM.push([1, 1]);
+  s += `<path d="${c.path(spF)}${c.path(curve.slice().reverse()).replace('M', 'L')}Z" fill="var(--meta)" opacity=".12"/>`;
+  s += `<path d="${c.path(spM)}${c.path(curve.slice().reverse()).replace('M', 'L')}Z" fill="var(--meta)" opacity=".12"/>`;
+  s += `<path d="${c.path(spF)}" fill="none" stroke="var(--unst)" stroke-width="1" stroke-dasharray="2 3"/>`;
+  s += `<path d="${c.path(spM)}" fill="none" stroke="var(--unst)" stroke-width="1" stroke-dasharray="2 3"/>`;
+  s += `<path d="${c.path(curve)}" fill="none" stroke="var(--mix)" stroke-width="2.6"/>`;
+  s += `</g><circle cx="${c.sx(1)}" cy="${c.sy(1)}" r="4.5" fill="var(--crit)"/>`;
+  s += tl(c.sx(1) + 7, c.sy(1) - 8, '\\text{puntu kritikoa}', { size: 13, color: 'var(--ink)' });
+  s += tl(c.sx(0.80), c.sy(1.32), '\\text{likidoa}', { size: 13.5, color: 'var(--liq)' });
+  s += tl(c.sx(0.93), c.sy(0.22), '\\text{gasa}', { size: 13.5, color: 'var(--gas)' });
+  s += tl(c.sx(1.015), c.sy(1.42), '\\text{fluido superkritikoa}', { size: 13, color: 'var(--sc)' });
+  s += tl(c.sx(0.86), c.sy(0.44), '\\text{lurrun-presioa}', { size: 12.5, color: 'var(--mix)', rot: -24 });
+  s += `<g id="ptDyn"></g>`;
+  c.svg.innerHTML = s;
+}
+function buildG() { const c = charts.g; c.layout(); c.key = ''; }
+
+// ---------- dynamic chart layers ----------
+function drawPV(D) {
+  const c = charts.pv, g = document.getElementById('pvDyn'), g2 = document.getElementById('pvDyn2');
+  if (!g) return;
+  let s = '', s2 = '';
+  const col = PHASE[D.b].c;
+  if (D.b === 'mix') {
+    const y = c.sy(D.m.Ps), xO = c.sx(D.m.vl), xD = c.sx(D.m.vg), xZ = c.sx(D.v);
+    // lever: each phase's fraction is the OPPOSITE arm
+    s += `<line x1="${xZ}" x2="${xD}" y1="${y - 7}" y2="${y - 7}" stroke="var(--liq)" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
+    s += `<line x1="${xO}" x2="${xZ}" y1="${y - 7}" y2="${y - 7}" stroke="var(--gas)" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
+    s2 += tl((xZ + xD) / 2, y - 13, `x_l = ${f(D.xl, 2)}`, { size: 13, anchor: 'middle', color: 'var(--liq)' });
+    s2 += tl((xO + xZ) / 2, y - 13, `x_g = ${f(D.xg, 2)}`, { size: 13, anchor: 'middle', color: 'var(--gas)' });
+    s2 += tl(xZ, y + 18, 'Z', { size: 14, anchor: 'middle', color: 'var(--ink)' });
+  }
+  s += `<line x1="${c.sx(D.v)}" x2="${c.sx(D.v)}" y1="${c.sy(D.P)}" y2="${c.y0}" stroke="${col}" stroke-dasharray="2 3" opacity=".6"/>`;
+  s += `<circle cx="${c.sx(D.v)}" cy="${c.sy(D.P)}" r="9" fill="${col}" opacity=".18"/><circle cx="${c.sx(D.v)}" cy="${c.sy(D.P)}" r="5" fill="${col}" stroke="var(--surface)" stroke-width="1.5"/>`;
+  g.innerHTML = s; g2.innerHTML = s2;
+}
+// zero of mu on each isotherm (phi(T) is arbitrary): coexistence below Tk, P = Pk above
+const muRef = T => (T < 1 ? VDW.mu(VDW.maxwell(T).vl, T) : VDW.mu(solveV(1, T, 'liq'), T));
+function drawMU(D) {
+  const c = charts.mu, g = document.getElementById('muDyn'); if (!g) return;
+  const col = PHASE[D.b].c, pulse = (0.5 + 0.4 * Math.sin(S.t * 4)).toFixed(2);
+  const mark = (x, y, r) => (D.b === 'mix' ? `<circle cx="${x}" cy="${y}" r="${r + 7}" fill="none" stroke="var(--mix)" stroke-width="1.5" opacity="${pulse}"/>` : '')
+    + `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="var(--surface)" stroke-width="1.5"/>`;
+  let s = mark(clamp(c.sx(D.P), c.x0, c.x1), clamp(c.sy(D.mu), c.y1, c.y0), 5.5);
+  const Z = c.zoom;
+  if (Z && D.P >= Z.za && D.P <= Z.zb) { const x = Z.X(D.P), y = Z.Y(D.mu); if (y >= Z.iy1 && y <= Z.iy0) s += mark(x, y, 4.5); }
+  g.innerHTML = s;
+}
+function drawPT(D) {
+  const c = charts.pt, g = document.getElementById('ptDyn'); if (!g) return;
+  let s = `<line x1="${c.sx(D.T)}" x2="${c.sx(D.T)}" y1="${c.y1}" y2="${c.y0}" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="4 3" opacity=".7"/>`;
+  const pp = pathPreview();
+  if (pp) {
+    const p = pp.map(([T, P]) => `${c.sx(T)},${c.sy(P)}`).join(' ');
+    s += `<polyline points="${p}" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="6 4" opacity=".8"/>`;
+  }
+  if (D.m) {
+    const k = D.slopeClap, dT = 0.035, x0 = c.sx(D.T - dT), x1 = c.sx(D.T + dT);
+    s += `<line x1="${x0}" x2="${x1}" y1="${c.sy(D.m.Ps - k * dT)}" y2="${c.sy(D.m.Ps + k * dT)}" stroke="var(--accent)" stroke-width="2" opacity=".9"/>`;
+  }
+  const col = PHASE[D.b].c, y = c.sy(clamp(D.P, 0, 1.6));
+  s += `<circle cx="${c.sx(D.T)}" cy="${y}" r="9" fill="${col}" opacity=".2"/><circle cx="${c.sx(D.T)}" cy="${y}" r="5" fill="${col}" stroke="var(--surface)" stroke-width="1.5"/>`;
+  g.innerHTML = s;
+}
+const GJ = { x: 0, vx: 0 };
+function drawG(D, dt) {
+  const c = charts.g, T = D.T, P = D.P;
+  const gfun = v => VDW.f(v, T) + P * v;
+  const r = gRoots(P, T);
+  const ref = D.b === 'mix' ? gfun(D.m.vl) : gfun(D.v);
+  // vertical scale from the barrier at coexistence, fixed per temperature: the frame is rebuilt only when T changes
+  let B = 0.12;
+  if (D.m) { const g0 = v => VDW.f(v, T) + D.m.Ps * v; B = Math.max(0.02, g0(D.m.vK) - g0(D.m.vl)); }
+  const key = T.toFixed(5) + '|' + c.W + '|' + TEX.ready;
+  if (c.key !== key) {
+    c.dom(XV[0], XV[1], -2.2 * B, 4 * B);
+    c.svg.innerHTML = c.frame('v/v_k', '\\Delta g\\ \\ (P_k v_k)', { yt: ticks(-2 * B, 4 * B, 4), yf: t => +t.toFixed(3) }) + '<g id="gDyn"></g>';
+    c.key = key;
+  }
+  const pts = []; for (let i = 0; i <= 260; i++) { const v = XV[0] + (XV[1] - XV[0]) * i / 260; if (v > 1 / 3) pts.push([v, gfun(v) - ref]); }
+  let s = `<g clip-path="url(#cGclip)"><line x1="${c.x0}" x2="${c.x1}" y1="${c.sy(0)}" y2="${c.sy(0)}" stroke="var(--faint)" stroke-dasharray="3 3"/>`;
+  s += `<path d="${c.path(pts)}" fill="none" stroke="var(--ink-2)" stroke-width="2"/>`;
+  // ball jitter: thermal fluctuation around the occupied minimum
+  if (!reduceMotion) { GJ.vx += (-GJ.x * 40 - GJ.vx * 6) * dt + (Math.random() - 0.5) * 9 * Math.sqrt(dt) * Math.sqrt(T); GJ.x += GJ.vx * dt; }
+  const ball = (v, rad, col, label) => {
+    const vj = clamp(v + GJ.x * 0.02 * (D.b === 'liq' || D.b === 'liqM' ? 0.4 : 1.6), XV[0], XV[1]);
+    const y = c.sy(gfun(vj) - ref) - rad - 1.5;
+    return `<circle cx="${c.sx(vj)}" cy="${y}" r="${rad}" fill="${col}" stroke="var(--surface)" stroke-width="1.5"/>` + (label ? tl(c.sx(vj), y - rad - 5, label, { size: 12.5, anchor: 'middle', color: col }) : '');
+  };
+  const minLab = (v, t, col) => { const y = c.sy(gfun(v) - ref); return (y > c.y1 && y < c.y0) ? tl(c.sx(v), y + 17, t, { size: 12.5, anchor: 'middle', color: col }) : ''; };
+  if (r.mins.length === 2) {
+    const [vl, vg] = r.mins;
+    s += minLab(vl, '\\text{likidoa}', 'var(--liq)') + minLab(vg, '\\text{gasa}', 'var(--gas)');
+    if (r.max) { const y = c.sy(gfun(r.max) - ref); if (y > c.y1) s += tl(c.sx(r.max), y - 6, '\\text{hesia}', { size: 12, anchor: 'middle', color: 'var(--muted)' }); }
+  }
+  s += `</g>`;
+  if (D.b === 'mix') {
+    s += ball(D.m.vl, 3 + 6 * Math.sqrt(D.xl), 'var(--liq)', '') + ball(D.m.vg, 3 + 6 * Math.sqrt(D.xg), 'var(--gas)', '');
+  } else {
+    s += ball(D.v, 7, PHASE[D.b].c, D.b === 'gasM' || D.b === 'liqM' ? '\\text{metaegonkorra}' : '');
+    if (r.mins.length === 2) {   // the other minimum off scale
+      const other = Math.abs(r.mins[0] - D.v) < Math.abs(r.mins[1] - D.v) ? r.mins[1] : r.mins[0];
+      const dy = gfun(other) - ref;
+      if (dy > 4 * B) s += tl(c.sx(other), c.y1 + 13, `\\uparrow\\ \\text{${other < 1 ? 'likidoa' : 'gasa'}}\\ (+${f(dy, 2)})`, { size: 12, anchor: 'middle', color: 'var(--muted)' });
+    }
+  }
+  s += tl(c.x1 - 6, c.y0 - 6, `P = ${f(bar(P), 1)}\\ \\mathrm{bar}`, { size: 12.5, anchor: 'end', color: 'var(--muted)' });
+  document.getElementById('gDyn').innerHTML = s;
+}
+
+// ---------- apparatus ----------
+const CAP = { x: 231, w: 18, top: 62, ppm: 58, bot: 318 };
+const VIS = {
+  liqMl: null, needle: null, drops: [], callouts: [], lastXl: null, heatFlow: 0,
+  onEvent(k, D) {
+    const now = S.t;
+    if (k === 'D_in') { this.callouts.push({ t0: now, txt: 'lehen tanta!', kind: 'drop' }); SM.mark = true; }
+    if (k === 'O_out') this.callouts.push({ t0: now, txt: 'azken burbuila', kind: 'bub' });
+    if (k === 'O_in') { this.callouts.push({ t0: now, txt: 'lehen burbuila', kind: 'bub' }); this.spawnBubbles(3); }
+    if (k === 'D_out') this.callouts.push({ t0: now, txt: 'azken tanta', kind: 'drop' });
+    if (k === 'nucF' || k === 'knockF') { SM.fogUntil = now + 1.6; this.callouts.push({ t0: now, txt: k === 'knockF' ? 'kolpea: lainoa!' : 'F: lainoa!', kind: 'drop' }); }
+    if (k === 'nucM' || k === 'knockM') { SM.fogUntil = now + 1.2; this.spawnBubbles(45, true); this.callouts.push({ t0: now, txt: 'irakite bortitza!', kind: 'bub' }); }
+    if (k === 'Tk_up') this.callouts.push({ t0: now, txt: 'meniskorik ez', kind: 'drop' });
+    if (k === 'Tk_down') { SM.fogUntil = now + 2; this.callouts.push({ t0: now, txt: 'meniskoa', kind: 'drop' }); }
+  },
+  geom() { // current layout of the capillary content (mL -> px)
+    const V = mL(S.v), yHg = CAP.top + V * CAP.ppm;
+    return { V, yHg };
+  },
+  spawnBubbles(n, burst) {
+    const { yHg } = this.geom();
+    for (let i = 0; i < n; i++) this.drops.push({ x: CAP.x + 3 + Math.random() * (CAP.w - 6), y: yHg - 2 - (burst ? Math.random() * 30 : 0), r: (burst ? 1 : 0.8) + Math.random() * 1.6, vy: -(18 + Math.random() * 26), age: 0, ph: Math.random() * 6 });
+  },
+};
+function initRig() {
+  // tiles
+  let t = ''; for (let x = 70; x < 420; x += 70) t += `<line class="wline" x1="${x}" x2="${x}" y1="0" y2="482"/>`;
+  for (let y = 70; y < 482; y += 84) t += `<line class="wline" x1="0" x2="420" y1="${y}" y2="${y}"/>`;
+  document.getElementById('tiles').innerHTML = t;
+  // volume scale on the capillary
+  let s = '';
+  for (let v = 0; v <= 4.0001; v += 0.1) {
+    const y = CAP.top + v * CAP.ppm, major = Math.abs(v - Math.round(v)) < 1e-6, half = Math.abs(v * 2 - Math.round(v * 2)) < 1e-6;
+    s += `<line x1="${CAP.x - (major ? 7 : half ? 5 : 3)}" x2="${CAP.x}" y1="${y}" y2="${y}" stroke="var(--ink-2)" stroke-width="${major ? 1 : .6}" opacity=".7"/>`;
+    if (major) s += `<text x="${CAP.x - 9}" y="${y + 3.5}" text-anchor="end" style="font:10px var(--mono)" fill="var(--ink-2)">${Math.round(v)}</text>`;
+  }
+  s += `<text x="${CAP.x - 9}" y="${CAP.top - 4}" text-anchor="end" style="font:9px var(--mono)" fill="var(--muted)">mL</text>`;
+  document.getElementById('scale').innerHTML = s;
+  // dial
+  let d = '';
+  for (let p = 0; p <= 60; p += 2) {
+    const a = (135 + 270 * p / 60) * Math.PI / 180, major = p % 10 === 0, r0 = major ? 33 : 37;
+    d += `<line x1="${(r0 * Math.cos(a)).toFixed(2)}" y1="${(r0 * Math.sin(a)).toFixed(2)}" x2="${(41 * Math.cos(a)).toFixed(2)}" y2="${(41 * Math.sin(a)).toFixed(2)}" stroke="#33393d" stroke-width="${major ? 1.3 : .6}"/>`;
+    if (major) d += `<text x="${(25 * Math.cos(a)).toFixed(2)}" y="${(25 * Math.sin(a) + 3).toFixed(2)}" text-anchor="middle" style="font:500 7.5px var(--mono)" fill="#33393d">${p}</text>`;
+  }
+  const a0 = (135 + 270 * 50 / 60) * Math.PI / 180, a1 = (135 + 270) * Math.PI / 180;
+  d += `<path d="M${41 * Math.cos(a0)} ${41 * Math.sin(a0)} A41 41 0 0 1 ${41 * Math.cos(a1)} ${41 * Math.sin(a1)}" fill="none" stroke="#c0281f" stroke-width="3"/>`;
+  document.getElementById('dialTicks').innerHTML = d;
+}
+let fluidRGB = '70,130,160', opalRGB = '214,186,140';
+function readTokens() {
+  const cs = getComputedStyle(document.documentElement);
+  fluidRGB = cs.getPropertyValue('--fluid').trim() || fluidRGB;
+  opalRGB = cs.getPropertyValue('--opal').trim() || opalRGB;
+  TOK.mol = cs.getPropertyValue('--mol').trim() || TOK.mol;
+  TOK.bg = cs.getPropertyValue('--lens-bg').trim() || TOK.bg;
+  TOK.ink = cs.getPropertyValue('--ink').trim() || TOK.ink;
+  TOK.accent = cs.getPropertyValue('--accent').trim() || TOK.accent;
+}
+const alphaOf = rho => 0.03 + 0.42 * Math.pow(clamp(rho / 2.1, 0, 1), 1.7);
+
+function drawRig(D, dt) {
+  const { V, yHg } = VIS.geom();
+  // the liquid layer is the liquid that has reached the pool in the widened view (one simulation drives both)
+  const g = SM.geo;
+  VIS.liqMl = D.b === 'mix' && g ? SM.pool.length * g.aL / BOX.w / CAP.ppm : 0;
+  // condensation / evaporation rate drives dew, bubbles and heat arrows
+  const xl = D.b === 'mix' ? D.xl : (D.b === 'liq' || D.b === 'liqM') ? 1 : 0;
+  const dxl = VIS.lastXl === null ? 0 : (xl - VIS.lastXl) / Math.max(dt, 1e-3); VIS.lastXl = xl;
+  VIS.heatFlow += (clamp(dxl * 3, -1, 1) - VIS.heatFlow) * (1 - Math.exp(-dt / 0.35));
+  const lh = VIS.liqMl * CAP.ppm;
+  const yI = yHg - lh;
+  const sigma = D.m ? Math.pow(clamp((1 - D.T) / 0.2, 0, 1), 1.26) : 0; // surface tension -> meniscus depth
+  const dep = 4.5 * sigma;
+  const x0 = CAP.x, x1 = CAP.x + CAP.w, xm = CAP.x + CAP.w / 2;
+  const tg = document.getElementById('tintGas'), tl = document.getElementById('tintLiq'), mn = document.getElementById('menisc');
+  if (D.b === 'mix') {
+    tg.setAttribute('y', CAP.top); tg.setAttribute('height', Math.max(0, yI - CAP.top + dep));
+    tg.style.fill = `rgba(${fluidRGB},${alphaOf(D.rhoG).toFixed(3)})`;
+    const lp = `M${x0} ${yI - dep} Q${xm} ${yI + dep} ${x1} ${yI - dep} L${x1} ${yHg + 6} L${x0} ${yHg + 6}Z`;
+    tl.setAttribute('d', lh > 0.2 ? lp : ''); tl.style.fill = `rgba(${fluidRGB},${alphaOf(D.rhoL).toFixed(3)})`;
+    const contrast = clamp((D.rhoL - D.rhoG) / 1.4, 0, 1);
+    mn.setAttribute('d', lh > 0.2 ? `M${x0} ${yI - dep} Q${xm} ${yI + dep} ${x1} ${yI - dep}` : '');
+    mn.style.opacity = (0.12 + 0.85 * Math.sqrt(contrast)).toFixed(2);
+  } else {
+    tg.setAttribute('y', CAP.top); tg.setAttribute('height', Math.max(0, yHg - CAP.top + 4));
+    tg.style.fill = `rgba(${fluidRGB},${alphaOf(D.rho).toFixed(3)})`;
+    tl.setAttribute('d', ''); mn.setAttribute('d', '');
+  }
+  // mercury with its convex meniscus
+  document.getElementById('hg').setAttribute('d', `M${x0} ${yHg + 2.5} Q${xm} ${yHg - 3} ${x1} ${yHg + 2.5} L${x1} ${CAP.bot + 2} L${x0} ${CAP.bot + 2}Z`);
+  // critical opalescence
+  const og = document.getElementById('opalG');
+  og.setAttribute('opacity', (0.85 * D.zeta).toFixed(3));
+  if (D.zeta > 0.01) {
+    const yy = -200 + ((S.t * 9) % 200);
+    document.getElementById('opalR').setAttribute('y', yy.toFixed(1));
+  }
+  if (D.zeta > 0.5 && !S.seen.has('crit')) fire('crit');
+  // droplets (those of the widened view, on the same walls and heights) and bubbles
+  if (D.b === 'mix' && dxl < -0.002 && lh > 3 && Math.random() < -dxl * 60 * dt) VIS.spawnBubbles(1, false);
+  let svg = '';
+  if (g) for (const dr of SM.drops) {
+    const rc = clamp(dropRad(dr, g) * 0.28, 0.7, 2.6);
+    const cx = dr.wall < 0 ? x0 + rc + 0.2 : dr.wall > 0 ? x1 - rc - 0.2 : x0 + dr.x * CAP.w / BOX.w, cy = CAP.top + dr.y;
+    svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rc.toFixed(2)}" fill="rgba(${fluidRGB},.8)" stroke="rgba(255,255,255,.7)" stroke-width=".4"/>`;
+    if (dr === SM.firstDrop && S.t - dr.born < 4) { const ph = ((S.t - dr.born) * 1.5) % 1; svg += `<circle cx="${cx}" cy="${cy}" r="${(4 + 5 * ph).toFixed(1)}" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity="${(1 - ph).toFixed(2)}"/>`; }
+  }
+  const live = [];
+  for (const p of VIS.drops) {
+    p.age += dt; p.y += p.vy * dt; const x = p.x + Math.sin(p.age * 9 + p.ph) * 0.8;
+    if (p.y < yI + p.r || p.age > 4) continue;
+    svg += `<circle cx="${x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(2)}" fill="rgba(255,255,255,.25)" stroke="rgba(${fluidRGB},.9)" stroke-width=".6"/>`;
+    live.push(p);
+  }
+  VIS.drops = live.slice(-200);
+  document.getElementById('dropsG').innerHTML = svg;
+  // heat arrows in the jacket: out of the capillary while condensing, in while evaporating
+  const hf = VIS.heatFlow; let ha = '';
+  if (Math.abs(hf) > 0.04 && D.b === 'mix') {
+    const yc = clamp(yI - 20, CAP.top + 10, yHg - 10), ph = (S.t * 1.2) % 1;
+    for (let i = 0; i < 3; i++) {
+      const u = (i / 3 + ph) % 1, off = hf > 0 ? 4 + u * 11 : 15 - u * 11, op = (Math.abs(hf) * Math.sin(Math.PI * u)).toFixed(2);
+      const ch = (x, dir) => `<path d="M${x} ${yc - 4} l${3 * dir} 4 l${-3 * dir} 4" fill="none" stroke="var(--meta)" stroke-width="1.6" opacity="${op}"/>`;
+      ha += ch(x1 + off, hf > 0 ? 1 : -1) + ch(x0 - off, hf > 0 ? -1 : 1);
+      ha += `<path d="M${x1 + off} ${yc + 14} l${3 * (hf > 0 ? 1 : -1)} 4 l${-3 * (hf > 0 ? 1 : -1)} 4" fill="none" stroke="var(--meta)" stroke-width="1.6" opacity="${op}"/>`;
+    }
+  }
+  document.getElementById('heatArrows').innerHTML = ha;
+  // gauge needle, eased
+  const Pbar = clamp(bar(D.P), -1.5, 61.5);
+  VIS.needle = VIS.needle === null ? Pbar : VIS.needle + (Pbar - VIS.needle) * (1 - Math.exp(-dt / 0.10));
+  const ang = 135 + 270 * VIS.needle / 60;
+  document.getElementById('needle').setAttribute('transform', `rotate(${(ang + 90).toFixed(2)})`);
+  document.getElementById('gaugeTxt').textContent = f(bar(D.P), 1);
+  // wheel: one turn per 0.2 mL
+  const th = -V / 0.2 * 2 * Math.PI; let sp = '';
+  for (let i = 0; i < 4; i++) { const a = th + i * Math.PI / 4; const ca = Math.cos(a), sa = Math.sin(a); sp += `<line x1="${240 - 50 * ca}" y1="${452 - 9.5 * sa}" x2="${240 + 50 * ca}" y2="${452 + 9.5 * sa}" stroke="var(--steel-d)" stroke-width="2.4" opacity="${(0.55 + 0.45 * Math.abs(sa)).toFixed(2)}"/>`; }
+  document.getElementById('spokes').innerHTML = sp;
+  // thermostat
+  document.getElementById('thermoTxt').textContent = f(degC(D.T), 1) + ' °C';
+  const warm = clamp((D.T - TMIN) / (TMAX - TMIN), 0, 1);
+  document.getElementById('bathWater').style.fill = `rgb(${Math.round(110 + 120 * warm)},${Math.round(180 - 40 * warm)},${Math.round(215 - 120 * warm)})`;
+  const heating = S.TT > S.T + 1e-4, cooling = S.TT < S.T - 1e-4;
+  document.getElementById('heatLed').style.fill = heating ? '#ff5a3c' : cooling ? '#5aa7ff' : 'var(--faint)';
+  document.getElementById('coil').style.stroke = heating ? '#d4572f' : 'var(--steel-d)';
+  document.getElementById('knobMark').setAttribute('transform', `rotate(${(-120 + 240 * warm).toFixed(1)} 117 341)`);
+  // callouts
+  let co = ''; VIS.callouts = VIS.callouts.filter(c => S.t - c.t0 < 3.2);
+  VIS.callouts.forEach((c, i) => {
+    const a = clamp(Math.min((S.t - c.t0) * 4, (3.2 - (S.t - c.t0)) * 2), 0, 1);
+    const y = c.kind === 'bub' ? clamp(yHg - 12, 90, 300) : clamp((D.b === 'mix' ? yI : yHg) - 18 - i * 20, 80, 300);
+    const w = c.txt.length * 6.1 + 14;
+    co += `<g opacity="${a.toFixed(2)}"><rect x="${222 - w - 10}" y="${y - 11}" width="${w}" height="18" rx="9" fill="var(--accent)"/><text x="${222 - 10 - w / 2}" y="${y + 2}" text-anchor="middle" style="font:600 11px var(--sans)" fill="var(--accent-ink)">${c.txt}</text><path d="M${222 - 10} ${y - 2} L${CAP.x - 1} ${y - 2}" stroke="var(--accent)" stroke-width="1.2"/></g>`;
+  });
+  document.getElementById('callouts').innerHTML = co;
+  // leaders from the capillary to its widened view, at the closed top and at the mercury
+  document.getElementById('boxLeaders').innerHTML = `<path d="M${x1 + 1} ${CAP.top} H${BOX.x} M${x1 + 1} ${yHg.toFixed(1)} H${BOX.x}" stroke="var(--steel-d)" stroke-width=".8" stroke-dasharray="2 2" fill="none" opacity=".8"/>`;
+}
+
+// ---------- the capillary widened: a fixed number of molecules (schematic) ----------
+// Same vertical scale as the capillary (y = 0 is the closed top, mercury at mL*ppm), widened sideways.
+// NM molecules are conserved: the liquid is made of molecules taken from the gas, one by one.
+const BOX = { x: 282, w: 130, h: 256 };
+const NM = 140, RM = 2.2;
+const TOK = { mol: '#24443a', bg: '#f6faf8', ink: '#17201c', accent: '#1d5c48' };
+const SM = { cv: null, ctx: null, sc: 1, mol: [], drops: [], pool: [], fogUntil: 0, needInit: true, mark: false, firstDrop: null, perm: {}, geo: null };
+const OFF = (() => { const o = [[0, 0]]; for (let ring = 1; o.length < 90; ring++) for (let k = 0; k < 6 * ring; k++) { const a = 2 * Math.PI * k / (6 * ring); o.push([ring * Math.cos(a), ring * Math.sin(a)]); } return o; })();
+function sampleResize() {
+  const cv = document.getElementById('sample'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.max(1, Math.round(cv.clientWidth * dpr)); cv.height = Math.max(1, Math.round(cv.clientHeight * dpr));
+  SM.cv = cv; SM.ctx = cv.getContext('2d'); SM.sc = cv.width / BOX.w;
+}
+function sampleGeo(D) {
+  const yHg = mL(S.v) * CAP.ppm;
+  const vLiq = D.b === 'mix' ? D.m.vl : D.v;                 // molar volume of the dense phase present
+  const aL = BOX.w * CAP.ppm * ML_PER_V * vLiq / NM;          // area per liquid molecule: the pool height obeys the lever rule
+  const d = Math.sqrt(2 * aL / Math.sqrt(3));
+  const cols = Math.max(1, Math.floor(BOX.w / d));
+  return { yHg, aL, d, cols, rowH: aL * cols / BOX.w, yPs: yHg - SM.pool.length * aL / BOX.w, vth: 60 * Math.sqrt(D.T) };
+}
+const dropRad = (dr, g) => g.d * 0.5 * Math.sqrt(dr.mem.length) + RM * 0.7;
+function permFor(cols, row) {
+  const key = cols + ':' + (row % 7);
+  if (!SM.perm[key]) { const a = [...Array(cols).keys()]; let seed = cols * 31 + (row % 7) * 17 + 5; for (let i = a.length - 1; i > 0; i--) { seed = (seed * 16807) % 2147483647; const j = seed % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } SM.perm[key] = a; }
+  return SM.perm[key];
+}
+function slotPos(i, g) {
+  const row = Math.floor(i / g.cols), c = permFor(g.cols, row)[i % g.cols], cw = BOX.w / g.cols;
+  return { x: clamp((c + 0.5 + (row % 2 ? 0.22 : -0.22)) * cw, RM, BOX.w - RM), y: g.yHg - (row + 0.5) * g.rowH };
+}
+function targetLiquid(D) {
+  if (D.b === 'liq' || D.b === 'liqM') return NM;
+  if (D.b !== 'mix') return 0;
+  return clamp(Math.max(Math.round(D.xl * NM), 3), 0, NM);   // the first drop is a nucleus of a few molecules
+}
+function sampleInit(D) {
+  SM.mol = []; SM.pool = []; SM.drops = []; SM.firstDrop = null;
+  for (let i = 0; i < NM; i++) SM.mol.push({ x: 0, y: 0, vx: 0, vy: 0, ph: D.b === 'sc' ? 'f' : 'g', drop: null, cl: null, jx: 0, jy: 0 });
+  const nl = targetLiquid(D);
+  for (let i = 0; i < nl; i++) { SM.mol[i].ph = 'l'; SM.pool.push(SM.mol[i]); }
+  const g = sampleGeo(D);
+  SM.pool.forEach((m, i) => { const p = slotPos(i, g); m.x = p.x; m.y = p.y; });
+  for (const m of SM.mol) if (m.ph !== 'l') {
+    m.x = RM + Math.random() * (BOX.w - 2 * RM); m.y = RM + Math.random() * Math.max(1, g.yPs - 2 * RM);
+    const a = Math.random() * 2 * Math.PI; m.vx = g.vth * Math.cos(a); m.vy = g.vth * Math.sin(a);
+  }
+  SM.needInit = false;
+}
+function condenseOne(fog, g) {
+  const gas = SM.mol.filter(m => m.ph === 'g');
+  if (!gas.length) return;
+  if (!fog && SM.pool.length > 0 && Math.random() < 0.3) {   // straight onto the liquid surface
+    const m = gas.reduce((a, b) => (b.y > a.y ? b : a)); m.ph = 'l'; SM.pool.push(m); return;
+  }
+  let dr = null;
+  const fd = SM.firstDrop;
+  if (fd && !fd.slide && !fd.done && fd.mem.length < 3) dr = fd;
+  else {
+    const open = SM.drops.filter(d => !d.slide && d.mem.length < d.nSlide);
+    if (open.length && Math.random() < (fog ? 0.45 : 0.75)) dr = open[Math.floor(Math.random() * open.length)];
+  }
+  if (!dr) {
+    const wall = fog ? 0 : (Math.random() < 0.5 ? -1 : 1), yTop = 5, yBot = Math.max(yTop + 2, g.yPs - 10);
+    dr = { x: fog ? 10 + Math.random() * (BOX.w - 20) : (wall < 0 ? 4 : BOX.w - 4), y: yTop + Math.random() * (yBot - yTop) * (SM.mark ? 0.6 : 1), wall, mem: [], nSlide: fog ? 2 + (Math.random() * 3 | 0) : 5 + (Math.random() * 6 | 0), slide: false, vy: 0, born: S.t, done: false };
+    if (SM.mark) { SM.firstDrop = dr; SM.mark = false; }
+    SM.drops.push(dr);
+  }
+  const m = gas.reduce((a, b) => ((b.x - dr.x) ** 2 + (b.y - dr.y) ** 2 < (a.x - dr.x) ** 2 + (a.y - dr.y) ** 2 ? b : a));
+  m.ph = 'l'; m.drop = dr; m.cl = null; dr.mem.push(m);
+}
+function evaporateOne(fog, g) {
+  let m = null;
+  if (SM.pool.length) m = SM.pool.splice(fog ? Math.floor(Math.random() * SM.pool.length) : SM.pool.length - 1, 1)[0];
+  else { const dr = SM.drops[SM.drops.length - 1]; if (!dr) return; m = dr.mem.pop(); m.drop = null; }
+  m.ph = 'g'; const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
+  m.vx = g.vth * Math.cos(a); m.vy = g.vth * Math.sin(a) * (fog ? 1.6 : 1);
+}
+function sampleStep(D, dt) {
+  if (!SM.ctx) return;
+  if (SM.needInit) sampleInit(D);
+  const sc = D.b === 'sc';
+  if (sc && (SM.pool.length || SM.drops.length)) {          // above Tk: no liquid, the pool spreads out
+    for (const m of SM.mol) if (m.ph === 'l') { m.vx = (Math.random() - 0.5) * 30; m.vy = (Math.random() - 0.5) * 30; }
+    SM.pool = []; SM.drops = [];
+  }
+  for (const m of SM.mol) { if (sc) { m.ph = 'f'; m.drop = null; } else if (m.ph === 'f') m.ph = 'g'; }
+  let g = sampleGeo(D);
+  const fog = S.t < SM.fogUntil;
+  if (!sc) {
+    const inDrops = SM.drops.reduce((a, d) => a + d.mem.length, 0);
+    const need = targetLiquid(D) - SM.pool.length - inDrops, n = Math.min(Math.abs(need), fog ? 10 : 3);
+    for (let i = 0; i < n; i++) need > 0 ? condenseOne(fog, g) : evaporateOne(fog, g);
+    g = sampleGeo(D);
+  }
+  for (const dr of SM.drops) {                               // grow on the wall, then slide down into the pool
+    const rad = dropRad(dr, g);
+    if (dr.wall) dr.x = dr.wall < 0 ? rad : BOX.w - rad;
+    if (!dr.slide && dr.mem.length >= dr.nSlide) dr.slide = true;
+    if (dr.slide) { dr.vy = Math.min(dr.vy + (dr.wall ? 80 : 160) * dt, dr.wall ? 55 : 120); dr.y += dr.vy * dt; }
+    if (dr.y + rad >= g.yPs - 0.3) { for (const m of dr.mem) { m.drop = null; SM.pool.push(m); } dr.mem = []; dr.done = true; }
+  }
+  SM.drops = SM.drops.filter(d => !d.done && d.mem.length);
+  g = sampleGeo(D); SM.geo = g;
+  sampleMove(D, g, dt);
+  sampleDraw(D, g);
+}
+function sampleMove(D, g, dt) {
+  const z = D.zeta, jit = 0.35 + 3 * z, kL = 1 - Math.exp(-dt / 0.12), kD = 1 - Math.exp(-dt / 0.08);
+  SM.pool.forEach((m, i) => {
+    const p = slotPos(i, g);
+    m.jx = m.jx * 0.85 + (Math.random() - 0.5) * jit; m.jy = m.jy * 0.85 + (Math.random() - 0.5) * jit;
+    m.x += (clamp(p.x + m.jx, RM, BOX.w - RM) - m.x) * kL; m.y += (Math.min(p.y + m.jy, g.yHg - RM) - m.y) * kL;
+  });
+  for (const dr of SM.drops) dr.mem.forEach((m, k) => {
+    const o = OFF[Math.min(k, OFF.length - 1)], sp = g.d * 0.9;
+    m.x += (clamp(dr.x + o[0] * sp, RM, BOX.w - RM) - m.x) * kD; m.y += (dr.y + o[1] * sp - m.y) * kD;
+  });
+  // transient clusters in the vapour: tiny droplets that form and dissolve (§4.2), many in supersaturated vapour
+  let rate = 0.05;
+  if (D.b === 'gasM') rate = 1.6; else if (D.b === 'gas' && D.m) rate = 0.05 + 1.1 * clamp((D.P / D.m.Ps - 0.8) / 0.2, 0, 1);
+  if (!reduceMotion && Math.random() < rate * dt) {
+    const gas = SM.mol.filter(m => m.ph === 'g' && !m.cl);
+    if (gas.length > 6) {
+      const c0 = gas[Math.random() * gas.length | 0], life = 0.6 + Math.random() * 0.8;
+      gas.map(m => [m, (m.x - c0.x) ** 2 + (m.y - c0.y) ** 2]).sort((a, b) => a[1] - b[1]).slice(0, 3 + (Math.random() * 4 | 0)).forEach(([m]) => m.cl = { x: c0.x, y: c0.y, t: life });
+    }
+  }
+  const fl = D.b === 'sc', t = S.t, sim = reduceMotion ? 0.25 : 1;
+  const free = SM.mol.filter(m => m.ph === 'g' || m.ph === 'f');
+  for (const m of free) {
+    if (m.cl) { m.vx += (m.cl.x - m.x) * 14 * dt; m.vy += (m.cl.y - m.y) * 14 * dt; m.vx *= 0.92; m.vy *= 0.92; m.cl.t -= dt; if (m.cl.t <= 0) m.cl = null; }
+    else {
+      const a = (Math.random() - 0.5) * 3 * dt, ca = Math.cos(a), sa = Math.sin(a), vx = m.vx * ca - m.vy * sa, vy = m.vx * sa + m.vy * ca;
+      const sp = Math.hypot(vx, vy) || 1, vt = fl ? g.vth * 0.6 : g.vth, k = 1 + (vt / sp - 1) * 0.08;
+      m.vx = vx * k; m.vy = vy * k;
+    }
+    if (z > 0.05) for (let b = 0; b < 3; b++) {                // density fluctuations near the critical point
+      const bx = BOX.w * (0.5 + 0.35 * Math.sin(0.7 * t + 2.1 * b)), by = g.yHg * (0.5 + 0.35 * Math.cos(0.53 * t + 2.7 * b));
+      const dx = bx - m.x, dy = by - m.y, d2 = dx * dx + dy * dy + 80;
+      m.vx += z * 2500 * dx / d2 * dt; m.vy += z * 2500 * dy / d2 * dt;
+    }
+    m.x += m.vx * dt * sim; m.y += m.vy * dt * sim;
+    if (m.x < RM) { m.x = RM; m.vx = Math.abs(m.vx); } if (m.x > BOX.w - RM) { m.x = BOX.w - RM; m.vx = -Math.abs(m.vx); }
+    if (m.y < RM) { m.y = RM; m.vy = Math.abs(m.vy); }
+    const bot = (fl ? g.yHg : g.yPs) - RM;
+    if (m.y > bot) { m.y = bot; m.vy = -Math.abs(m.vy); }
+  }
+  if (fl) {                                                   // supercritical fluid: soft repulsion sets the packing
+    const d0 = Math.max(2 * RM, 0.92 * Math.sqrt(2 * (BOX.w * g.yHg / NM) / Math.sqrt(3)));
+    for (let i = 0; i < free.length; i++) for (let j = i + 1; j < free.length; j++) {
+      const a = free[i], b = free[j], dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
+      if (d2 < d0 * d0 && d2 > 1e-9) { const d = Math.sqrt(d2), p = (d0 - d) * 0.25, nx = dx / d, ny = dy / d; a.x -= nx * p; a.y -= ny * p; b.x += nx * p; b.y += ny * p; }
+    }
+  }
+}
+function sampleDraw(D, g) {
+  const c = SM.ctx;
+  c.setTransform(SM.sc, 0, 0, SM.sc, 0, 0); c.clearRect(0, 0, BOX.w, BOX.h);
+  c.fillStyle = TOK.bg; c.fillRect(0, 0, BOX.w, g.yHg);
+  const tint = rho => `rgba(${fluidRGB},${(alphaOf(rho) * 0.75).toFixed(3)})`;
+  const sigma = D.m ? Math.pow(clamp((1 - D.T) / 0.2, 0, 1), 1.26) : 0, dep = 5 * sigma;
+  if (D.b === 'mix') {
+    c.fillStyle = tint(D.rhoG); c.fillRect(0, 0, BOX.w, g.yHg);
+    if (SM.pool.length) {
+      const surf = () => { c.moveTo(0, g.yPs - dep); c.quadraticCurveTo(BOX.w / 2, g.yPs + dep, BOX.w, g.yPs - dep); };
+      c.fillStyle = tint(D.rhoL); c.beginPath(); surf(); c.lineTo(BOX.w, g.yHg); c.lineTo(0, g.yHg); c.closePath(); c.fill();
+      c.strokeStyle = `rgba(${fluidRGB},${(0.25 + 0.6 * clamp((D.rhoL - D.rhoG) / 1.4, 0, 1)).toFixed(2)})`; c.lineWidth = 0.8; c.beginPath(); surf(); c.stroke();
+    }
+    c.fillStyle = tint(D.rhoL);
+    for (const dr of SM.drops) { c.beginPath(); c.arc(dr.x, dr.y, dropRad(dr, g), 0, 2 * Math.PI); c.fill(); }
+  } else { c.fillStyle = tint(D.rho); c.fillRect(0, 0, BOX.w, g.yHg); }
+  if (D.zeta > 0.02) { c.fillStyle = `rgba(${opalRGB},${(0.45 * D.zeta).toFixed(3)})`; c.fillRect(0, 0, BOX.w, g.yHg); }
+  c.fillStyle = TOK.mol;
+  for (const m of SM.mol) { c.beginPath(); c.arc(m.x, m.y, RM, 0, 2 * Math.PI); c.fill(); }
+  const hg = c.createLinearGradient(0, 0, BOX.w, 0);
+  hg.addColorStop(0, '#6b7378'); hg.addColorStop(0.35, '#eef1f2'); hg.addColorStop(0.6, '#b9c0c4'); hg.addColorStop(1, '#596166');
+  c.fillStyle = hg; c.beginPath(); c.moveTo(0, g.yHg + 3); c.quadraticCurveTo(BOX.w / 2, g.yHg - 4, BOX.w, g.yHg + 3); c.lineTo(BOX.w, BOX.h); c.lineTo(0, BOX.h); c.closePath(); c.fill();
+  const fd = SM.firstDrop;
+  if (fd && !fd.done && S.t - fd.born < 4) {
+    const ph = ((S.t - fd.born) * 1.5) % 1;
+    c.strokeStyle = TOK.accent; c.globalAlpha = 1 - ph; c.lineWidth = 1.2; c.beginPath(); c.arc(fd.x, fd.y, dropRad(fd, g) + 3 + 8 * ph, 0, 2 * Math.PI); c.stroke(); c.globalAlpha = 1;
+  }
+  let ng = 0; for (const m of SM.mol) if (m.ph === 'g') ng++;
+  const l1 = D.b === 'sc' ? `fluidoa ${NM}` : `gasa ${ng} · likidoa ${NM - ng}`;
+  const l2 = D.b === 'mix' ? `\\rho_l/\\rho_g = ${f(D.rhoL / D.rhoG, 2)}` : `\\rho/\\rho_k = ${f(D.rho, 2)}`;
+  document.getElementById('smCount').textContent = l1;
+  const k2 = l2 + TEX.ready; if (SM.l2 !== k2) { SM.l2 = k2; document.getElementById('smRatio').innerHTML = tl(412, 54, l2, { size: 12, anchor: 'end', color: 'var(--muted)' }); }
+}
+
+// ---------- narration, readouts, features ----------
+function stageOf(D) {
+  if (D.zeta > 0.3) return 'crit';
+  if (D.b === 'sc') return 'sc';
+  if (D.b === 'gas') return D.P / D.m.Ps > 0.85 ? 'gasNear' : 'gas';
+  return D.b;
+}
+// narration: $...$ is LaTeX (rendered by md); numbers stay in the running text
+const STAGES = {
+  gas: D => ({ t: 'Gasa · A→D adarra', refs: '§6.2 · §8.1 · §10.2',
+    p: `Kapilarrean SF₆ gasa dago, baina ez da ikusten: gardena da. Gurpila biratzean merkurioa igotzen da eta gasa konprimitzen du; presioa isotermaren gas-adarretik igotzen da. Gasa oso konprimagarria da: $\\kappa_T$ = ${f(D.kap / U.Pk, 3)} bar⁻¹. $G(v)$ kurban gasaren minimoa da sakonena; likidoarena goian dago. Koexistentzia $P_s$ = ${f(bar(D.m.Ps), 1)} bar-etan dago.` }),
+  gasNear: D => ({ t: 'Gasa, koexistentziatik hurbil', refs: '§4.2 · §8.1',
+    p: `$P$ = ${f(bar(D.P), 1)} bar, $P_s$ = ${f(bar(D.m.Ps), 1)} bar-etik hurbil. $G(v)$ kurban likidoaren minimoa jaitsi egin da eta ia gasarenaren mailan dago. Fluktuazioek dentsitate handiko tanta txikiak sortzen dituzte une batez, eta desagertu egiten dira (kapilar zabalduan). D puntuan bi minimoak berdinak izango dira, eta lehen tanta agertuko da.` }),
+  mix: D => {
+    const cond = S.lastDir <= 0, phil = D.xl * D.m.vl / D.v;
+    return { t: `Bi fase: gasa + likidoa · ${cond ? 'D→K→O' : 'O→K→D'}`, refs: '§5.1 · §8.1 · §9.1 · §9.2',
+      p: `Manometroa geldi dago: $P_s$ = ${f(bar(D.m.Ps), 1)} bar eta $T$ = ${f(degC(D.T), 1)} °C, bolumena aldatu arren. Gasa ${cond ? 'kondentsatzen' : 'lurruntzen'} ari da: molen % ${f(100 * D.xl, 0)} likidoan dago (palanka: $x_l = (v_D - v)/(v_D - v_O)$), baina bolumenaren % ${f(100 * phil, 0)} baino ez du betetzen. ${cond ? 'Kondentsazio-beroa termostatora doa' : 'Lurruntze-beroa termostatotik dator'}, tenperatura aldatu gabe: $Q$ = ${f(U.N * D.xl * D.ellJ, 1)} J D-tik. Isoterma horizontala denez, $\\kappa_T \\to \\infty$.` };
+  },
+  liq: D => ({ t: 'Likidoa · O→S adarra', refs: '§8.1 · §10.2',
+    p: `Azken burbuila desagertu da: kapilarra likidoz beteta dago, merkuriotik goiko itxierara arte. Likidoa ia konprimaezina da: $\\kappa_T$ = ${f(D.kap / U.Pk, 4)} bar⁻¹, gasarena baino askoz txikiagoa. Isoterma oso maldatsua da: bolumen txiki bat kentzeko presio handia behar da (manometroak ${PMAX * U.Pk | 0} bar-etan mugatzen du).` }),
+  gasM: D => ({ t: 'Lurrun gainasea · D→E→F', refs: '§4.2 · §8.2',
+    p: `$P$ = ${f(bar(D.P), 1)} bar $\\gt P_s$ = ${f(bar(D.m.Ps), 1)} bar, eta hala ere ez dago tantarik: lagin garbian ez dago nukleorik. Egoera adar metaegonkorrean dago: $\\mu(P)$ kurban beheko inguratzailearen gainetik, eta $G(v)$ kurban bola minimo altuenean. Egonkortasun lokala betetzen da ($\\kappa_T \\gt 0$), globala ez. Sakatu «Kolpe txiki bat», edo konprimitu F espinodalaraino ($P_F$ = ${f(bar(D.sp.PF), 1)} bar).` }),
+  liqM: D => ({ t: 'Likido gainberotua · O→N→M', refs: '§4.2 · §8.2',
+    p: `$P$ = ${f(bar(D.P), 1)} bar $\\lt P_s$ = ${f(bar(D.m.Ps), 1)} bar, eta ez da burbuilarik sortzen. Burbuila-ganberek fenomeno hau erabiltzen dute, eta mikrouhin-labean berotutako ur garbiaren irakite bortitza ere bera da. Espinodala M puntuan dago ($P_M$ = ${f(bar(D.sp.PM), 1)} bar)${D.sp.PM < 0 ? '; presio negatiboa da (tentsioa), eta hemen $P = 0$-n mozten da' : ''}.` }),
+  crit: D => ({ t: 'Puntu kritikoaren inguruan', refs: '§12.1 · §11',
+    p: `$T$ = ${f(degC(D.T), 1)} °C, $T_k$ = 45.6 °C-tik hurbil. ${D.m ? `Bi faseak gero eta antzekoagoak dira: $\\Delta v$ = ${f(D.dv, 3)} $v_k$ eta $\\ell$ = ${f(D.ellJ / 1000, 2)} kJ/mol, biak zerorantz. ` : ''}Meniskoa lausotzen da eta, dentsitate-fluktuazio handiek argia barreiatzen dutenez, fluidoa esne-koloreko bihurtzen da: opaleszentzia kritikoa. $\\kappa_T \\to \\infty$.` }),
+  sc: D => ({ t: 'Fluido superkritikoa · $T \\gt T_k$', refs: '§11.1 · §12.1',
+    p: `Ez dago meniskorik ez trantsiziorik: konprimitzean dentsitatea jarraituki igotzen da ($\\rho/\\rho_k$ = ${f(D.rho, 2)}), gasetik «likidora» jauzirik gabe. $\\mu(P)$-k ez du begiztarik eta $G(v)$-k minimo bakarra du. Likidoek eta gasek fluido-fase bakarra osatzen dute.` }),
+};
+let lastStageKey = '', lastNarr = 0;
+function renderStage(D) {
+  const k = stageOf(D);
+  if (k === lastStageKey && S.t - lastNarr < 0.25) return;
+  lastNarr = S.t;
+  const st = STAGES[k](D), col = k === 'crit' ? 'var(--crit)' : PHASE[D.b].c;
+  if (k !== lastStageKey) document.getElementById('stTitle').innerHTML = `<span class="pill" style="background:${col}">${PHASE[D.b].name}</span>${md(st.t)}`;
+  document.getElementById('stBody').innerHTML = md(st.p);
+  document.getElementById('stRefs').textContent = 'Testua: ' + st.refs;
+  lastStageKey = k;
+}
+const RO = {};
+function renderReadout(D) {
+  const $ = id => document.getElementById(id);
+  const H = (id, html) => { const k = html + TEX.ready; if (RO[id] !== k) { RO[id] = k; $(id).innerHTML = md(html); } };
+  H('rT', `${f(degC(D.T), 1)} °C · ${f(D.T * U.Tk, 1)} K · $T/T_k$ ${f(D.T, 3)}`);
+  H('rP', `${f(bar(D.P), 2)} bar · $P/P_k$ ${f(D.P, 4)}`);
+  H('rV', `${f(mL(D.v), 3)} mL · $v/v_k$ ${f(D.v, 3)}`);
+  H('rK', D.kap === Infinity ? '$\\infty$  (isoterma horizontala)' : `${f(D.kap / U.Pk, 4)} bar⁻¹`);
+  H('rL', D.m ? `${f(D.ellJ / 1000, 3)} kJ/mol · $\\Delta s$ = ${f(D.ell / D.T, 3)} $R$` : '— ($T \\gt T_k$)');
+  H('rQ', !D.m ? '—' : D.b === 'mix' ? `${f(U.N * D.xl * D.ellJ, 2)} J  (D-tik)` : (D.b === 'liq' || D.b === 'liqM') ? `${f(U.N * D.ellJ, 2)} J  (D→O osoa)` : '0 J');
+  H('rC', D.m ? `${f(D.slopeCurve * U.Pk / U.Tk, 3)} = ${f(D.slopeClap * U.Pk / U.Tk, 3)} bar/K` : '—');
+  $('rC').title = 'Ezkerrean: lurrun-presioaren kurbaren malda. Eskuinean: ℓ/(TΔv).';
+  const pill = $('phasePill'); pill.textContent = PHASE[D.b].name; pill.style.background = PHASE[D.b].c;
+  const xl = D.b === 'mix' ? D.xl : (D.b === 'liq' || D.b === 'liqM') ? 1 : 0;
+  const phl = D.b === 'mix' ? D.xl * D.m.vl / D.v : xl;
+  const isSc = D.b === 'sc';
+  $('bxl').style.width = (100 * xl) + '%'; $('bxg').style.width = (100 * (1 - xl)) + '%';
+  $('bpl').style.width = (100 * phl) + '%'; $('bpg').style.width = (100 * (1 - phl)) + '%';
+  $('bxg').style.background = $('bpg').style.background = isSc ? 'var(--sc)' : 'var(--gas)';
+  $('xLab').textContent = isSc ? 'fase bakarra' : `${f(xl, 3)} · ${f(1 - xl, 3)}`;
+  $('phiLab').textContent = isSc ? '' : `${f(phl, 3)} · ${f(1 - phl, 3)}`;
+  if (D.m) { const du = D.ellJ - D.workJ; $('bu').style.width = (100 * du / D.ellJ) + '%'; $('bw').style.width = (100 * D.workJ / D.ellJ) + '%'; $('uLab').textContent = `${f(du / 1000, 2)} + ${f(D.workJ / 1000, 2)} kJ/mol`; }
+  else { $('bu').style.width = '0'; $('bw').style.width = '0'; $('uLab').textContent = '—'; }
+  $('bKnock').disabled = !(D.b === 'gasM' || D.b === 'liqM');
+  $('lV').textContent = `${f(mL(D.v), 3)} mL`;
+  H('lT', `${f(degC(S.TT), 1)} °C · $T/T_k$ ${f(S.TT, 3)}`);
+  if (document.activeElement !== $('sV')) $('sV').value = mL(S.vT).toFixed(3);
+  if (document.activeElement !== $('sT')) $('sT').value = S.TT.toFixed(3);
+}
+const FEATS = [
+  { k: 'plateau', h: '$P$ eta $T$ konstante', p: 'Trantsizio osoan manometroa geldi dago: zati horizontala (OKD). $P$–$T$ diagraman puntua kurbaren gainean geratzen da.', w: 'manometroa · P–v · P–T', r: '§8.1' },
+  { k: 'lever', h: 'Bolumen-etena · palanka', p: 'Bolumena $v_O$-tik $v_D$-ra jarraituki aldatzen da faseen frakzioa aldatuz: $x_g = (v - v_O)/(v_D - v_O)$. Fase baten frakzioa kontrako besoa da.', w: 'P–v · barrak · kapilarra', r: '§9.1' },
+  { k: 'latent', h: 'Bero sorra, $\\ell = T\\Delta s = \\Delta h$', p: 'Kondentsatzean beroa termostatora doa, $T$ aldatu gabe. Zati bat $\\Delta u$ da (erakarpena gainditzea), bestea $P\\Delta v$ (lana).', w: 'jakako geziak · Q · ℓ barra', r: '§5.1 · §9.2' },
+  { k: 'kappa', h: '$\\kappa_T \\to \\infty$, $c_P \\to \\infty$', p: 'Presioa aldatu gabe aldatzen da bolumena, eta beroa xurgatzen edo askatzen da $dT = 0$ izanik: bigarren deribatuak dibergenteak dira.', w: 'neurketak · P–v', r: '§5' },
+  { k: 'kink', h: '$\\mu$ jarraitua, malda-jauzia', p: '$\\mu(P)$ kurban puntua $D \\equiv O$ ebakiduran geratzen da trantsizio osoan; malda, $v = (\\partial\\mu/\\partial P)_T$, $v_D$-tik $v_O$-ra jauzten da. Ehrenfest: lehen ordena.', w: 'μ(P)', r: '§5 · §8.1' },
+  { k: 'equal', h: 'Azalera berdinak', p: 'Lerro horizontalak I eta II azalera berdinak mozten ditu: $\\int_O^D v\\,dP = 0$ isoterma hipotetikoan, hau da, $\\mu_D = \\mu_O$.', w: 'P–v (I, II)', r: '§10' },
+  { k: 'meta', h: 'Metaegonkortasuna', p: 'Lagin garbian gasa $P_s$-tik gora konprimi daiteke tantarik gabe, edo likidoa $P_s$-tik behera hedatu. Kolpe batek edo espinodalak trantsizioa abiarazten du.', w: 'G(v) bola · μ(P) · kapilar zabaldua', r: '§4.2 · §8.2' },
+  { k: 'clap', h: 'Clapeyron', p: 'Kurbaren malda ez da arbitrarioa: $dP/dT = \\ell/(T\\Delta v)$. Bi balioak berdinak dira uneko tenperaturan; mugitu termostatoa bi fasetan zaudela.', w: 'P–T ukitzailea · neurketak', r: '§13.1' },
+  { k: 'crit', h: 'Puntu kritikoa', p: '$\\Delta v \\to 0$ eta $\\ell \\to 0$: meniskoa lausotu eta desagertu egiten da; dentsitate-fluktuazioek argia barreiatzen dute (opaleszentzia kritikoa).', w: 'kapilarra · Isokora kritikoa', r: '§12.1' },
+  { k: 'around', h: 'Trantsiziorik gabeko bidea', p: 'Puntu kritikoa inguratuz, likidotik gasera iristen da meniskorik agertu gabe: likidoek eta gasek fluido-fase bakarra osatzen dute.', w: 'Puntu kritikoa inguratu', r: '§11.1' },
+];
+function buildFeatures() {
+  document.getElementById('features').innerHTML = FEATS.map(x => `<article class="feat" id="ft-${x.k}"><h4><span>${md(x.h)}</span><span class="st">${x.r}</span></h4><p>${md(x.p)}</p><div class="where">Begiratu: ${x.w}</div></article>`).join('');
+}
+function renderFeatures(D) {
+  const mix = D.b === 'mix';
+  if (mix) ['plateau', 'lever', 'latent', 'kappa', 'equal'].forEach(k => S.seen.add(k));
+  if (D.b === 'gasM' || D.b === 'liqM') S.seen.add('meta');
+  const active = { plateau: mix, lever: mix, latent: mix, kappa: mix, equal: mix, kink: mix || S.t - S.kinkAt < 3, meta: D.b === 'gasM' || D.b === 'liqM', clap: mix && Math.abs(S.TT - S.T) > 1e-4, crit: D.zeta > 0.3, around: PATH.kind === 'around' && S.play !== 0 };
+  for (const x of FEATS) {
+    const el = document.getElementById('ft-' + x.k), seen = S.seen.has(x.k);
+    el.classList.toggle('active', !!active[x.k]); el.classList.toggle('seen', seen);
+    el.querySelector('.st').textContent = (seen ? '✓ ' : '') + x.r;
+  }
+}
+function renderLog(isNew) {
+  const ul = document.getElementById('log');
+  if (!S.events.length) { ul.innerHTML = '<li class="empty" style="display:block;border:0">Konprimitu gasa: D puntuan lehen tanta agertuko da.</li>'; return; }
+  ul.innerHTML = S.events.map((e, i) => `<li class="${isNew && i === 0 ? 'new' : ''}"><b>${md(EV[e.k].pt)}</b><span>${md(EV[e.k].txt)}</span><span class="v">${f(bar(e.P), 1)} bar · ${f(e.V, 2)} mL · ${f(degC(e.T), 1)} °C</span></li>`).join('');
+}
+
+// ---------- path and transport ----------
+// A path is what the transport bar plays: the isotherm (the hand wheel), or a scripted path in (T, P).
+// s runs from 0 to 1 along it. On the isotherm the state variable is v (the wheel), and s is read from it.
+const AROUND = [
+  { T0: 0.95, P0: 1.2, T1: 1.06, P1: 1.2, side: 'liq' },
+  { T0: 1.06, P0: 1.2, T1: 1.06, P1: 0.6, side: 'gas' },
+  { T0: 1.06, P0: 0.6, T1: 0.95, P1: 0.6, side: 'gas' },
+];
+const PATH = { kind: 'iso', v: 1, T0: 0.92, T1: 1.06, done: false };
+const isoS = v => (VMAX - v) / (VMAX - vMin(S.T));
+const isoV = s => VMAX - clamp(s, 0, 1) * (VMAX - vMin(S.T));
+function pathApply(s) {
+  if (PATH.kind === 'isochore') return { T: PATH.T0 + (PATH.T1 - PATH.T0) * s, v: PATH.v };
+  const k = Math.min(2, Math.floor(s * 3)), u = s * 3 - k, g = AROUND[k];
+  const T = g.T0 + (g.T1 - g.T0) * u, P = g.P0 + (g.P1 - g.P0) * u;
+  return { T, v: solveV(P, T, g.side) };
+}
+const pathS = () => (PATH.kind === 'iso' ? clamp(isoS(S.v), 0, 1) : S.s);
+function pathMarks() {
+  if (PATH.kind === 'iso') {
+    const T = S.T; if (T >= 1) return [];
+    const m = VDW.maxwell(T), sp = VDW.spinodal(T), out = [{ s: isoS(m.vg), l: 'D' }, { s: isoS(m.vl), l: 'O' }];
+    if (S.mode === 'meta') {
+      out.push({ s: isoS(sp.vF), l: 'F' });
+      const vM = sp.PM > 0 ? sp.vM : VDW.bisect(v => VDW.P(v, T), 1 / 3 + 1e-9, sp.vM);
+      out.push({ s: isoS(vM), l: sp.PM > 0 ? 'M' : 'P=0' });
+    }
+    return out.filter(o => o.s > 0.001 && o.s < 0.999);
+  }
+  if (PATH.kind === 'isochore') return [{ s: (1 - PATH.T0) / (PATH.T1 - PATH.T0), l: 'T_k' }];
+  return [{ s: (1 - 0.95) / 0.11 / 3, l: 'T_k' }, { s: 1 / 3, l: '\\downarrow' }, { s: 2 / 3, l: '\\leftarrow' }, { s: 2 / 3 + (1.06 - 1) / 0.11 / 3, l: 'T_k' }];
+}
+let PREV = { key: '', pts: null };
+function pathPreview() {
+  if (PATH.kind === 'iso') return null;
+  const key = PATH.kind + PATH.v + PATH.T0 + PATH.T1;
+  if (PREV.key !== key) {
+    const pts = [];
+    for (let i = 0; i <= 60; i++) { const a = pathApply(i / 60), b = eqBranch(a.T, a.v); pts.push([a.T, b === 'mix' ? VDW.maxwell(a.T).Ps : VDW.P(a.v, a.T)]); }
+    PREV = { key, pts };
+  }
+  return PREV.pts;
+}
+function setPath(kind, o = {}) {
+  Object.assign(PATH, { kind, done: false }, o);
+  S.play = 0; S.playTo = null; S.pauseMsg = null; S.s = S.sT = 0;
+  if (kind !== 'iso') { const a = pathApply(0); resetState(a.T, a.v); S.s = S.sT = 0; }
+}
+function toIso() { if (PATH.kind !== 'iso') { PATH.kind = 'iso'; S.TT = S.T; S.vT = S.v; } S.play = 0; S.playTo = null; S.pauseMsg = null; }
+function pause(msg) {
+  S.play = 0; S.playTo = null; S.pauseMsg = msg || null;
+  if (PATH.kind === 'iso') S.vT = S.v; else S.sT = S.s;
+}
+function play(dir) { S.play = dir; S.lastPlay = dir; S.playTo = null; S.pauseMsg = null; }
+function goTo(s) {
+  S.play = 0; S.playTo = null; S.pauseMsg = null;
+  if (PATH.kind === 'iso') { S.vRate = 2.0; S.vT = isoV(s); } else S.sT = clamp(s, 0, 1);
+}
+const stepBy = ds => goTo(clamp(pathS() + ds, 0, 1));
+function nextStop() {
+  const dir = S.play || S.lastPlay || 1, s0 = pathS();
+  const mk = pathMarks().map(m => m.s).filter(x => (x - s0) * dir > 0.004).sort((a, b) => dir * (a - b));
+  play(dir); S.playTo = mk.length ? clamp(mk[0] + 0.006 * dir, 0, 1) : (dir > 0 ? 1 : 0);
+}
+function toStart() {
+  if (PATH.kind === 'iso') resetState(S.T, VMAX, true);
+  else { const a = pathApply(0); resetState(a.T, a.v, true); S.s = S.sT = 0; PATH.done = false; }
+}
+function transportStep(dt) {
+  const s0 = pathS();
+  const slow = S.play && pathMarks().some(m => Math.abs(m.s - s0) < 0.03) ? 0.35 : 1;  // slow down near each stop
+  if (PATH.kind === 'iso') {
+    const T = approach(S.T, S.TT, S.TRate * dt * S.speed), vmin = vMin(T);
+    if (S.play) { S.vT = S.playTo !== null ? isoV(S.playTo) : (S.play > 0 ? vmin : VMAX); S.vRate = 0.30 * S.speed * slow; }
+    S.vT = clamp(S.vT, vmin, VMAX);
+    const v = clamp(approach(S.v, S.vT, S.vRate * dt), vmin, VMAX);
+    if (T !== S.T || v !== S.v) step(T, v);
+    if (S.play && Math.abs(S.v - S.vT) < 1e-9) pause(S.playTo === null ? 'end' : null);
+  } else {
+    if (S.play) S.sT = S.playTo !== null ? S.playTo : (S.play > 0 ? 1 : 0);
+    const s = approach(S.s, S.sT, (S.play ? S.speed * slow / 15 : 0.5) * dt);
+    if (s !== S.s) { S.s = s; const a = pathApply(s); S.TT = a.T; S.vT = a.v; step(a.T, a.v); }
+    if (PATH.kind === 'around' && S.s >= 1 && !PATH.done) { PATH.done = true; fire('around'); }
+    if (S.play && S.s === S.sT) pause(S.playTo === null ? 'end' : null);
+  }
+}
+
+// ---------- transport bar ----------
+const SCR = { key: '', base: '', W: 0 };
+const SX0 = 16;
+function drawScrub() {
+  const svg = document.getElementById('scrub'), W = Math.max(200, Math.round(svg.getBoundingClientRect().width)), H = 46;
+  const x1 = W - SX0, X = s => SX0 + s * (x1 - SX0), y = 30;
+  const marks = pathMarks();
+  const key = [PATH.kind, S.T.toFixed(4), S.mode, W, TEX.ready].join('|');
+  if (key !== SCR.key) {
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    let b = `<rect x="${SX0}" y="${y - 4}" width="${x1 - SX0}" height="8" rx="4" fill="var(--line-2)"/>`;
+    const n = 150; let start = 0, prev = null;
+    const brAt = s => { if (PATH.kind === 'iso') return eqBranch(S.T, isoV(s)); const a = pathApply(s); return eqBranch(a.T, a.v); };
+    for (let i = 0; i <= n; i++) {
+      const s = i / n, br = i < n ? brAt(s) : null;
+      if (br !== prev) { if (prev) b += `<rect x="${X(start)}" y="${y - 4}" width="${Math.max(1, X(s) - X(start))}" height="8" fill="${PHASE[prev].c}" opacity=".85"/>`; start = s; prev = br; }
+    }
+    if (PATH.kind === 'iso' && S.mode === 'meta' && S.T < 1) {
+      const m = Object.fromEntries(marks.map(k => [k.l, k.s]));
+      if (m.D !== undefined && m.F !== undefined) b += `<rect x="${X(m.D)}" y="${y - 9}" width="${X(m.F) - X(m.D)}" height="4" fill="var(--meta)"/>`;
+      const mM = m.M !== undefined ? m.M : m['P=0'];
+      if (m.O !== undefined && mM !== undefined) b += `<rect x="${X(mM)}" y="${y + 5}" width="${X(m.O) - X(mM)}" height="4" fill="var(--meta)"/>`;
+    }
+    for (const mk of marks) b += `<line x1="${X(mk.s)}" x2="${X(mk.s)}" y1="${y - 10}" y2="${y + 6}" stroke="var(--ink)" stroke-width="1.4"/>` + tl(X(mk.s), y - 13, mk.l, { size: 13.5, anchor: 'middle', color: 'var(--ink)' });
+    const ends = PATH.kind === 'iso' ? ['A', 'S'] : ['\\text{hasiera}', '\\text{amaiera}'];
+    const near = e => marks.some(mk => Math.abs(X(mk.s) - e) < 26);   // an end label never sits on a marker
+    if (!near(SX0)) b += tl(SX0, y - 13, ends[0], { size: 13, color: 'var(--muted)' });
+    if (!near(x1)) b += tl(x1, y - 13, ends[1], { size: 13, anchor: 'end', color: 'var(--muted)' });
+    SCR.key = key; SCR.base = b; SCR.W = W;
+  }
+  const s = pathS(), col = PHASE[S.branch].c;
+  svg.innerHTML = SCR.base + `<circle cx="${X(s)}" cy="${y}" r="8" fill="${col}" stroke="var(--surface)" stroke-width="2.5"/>`;
+}
+let lastStatus = '';
+function renderTransport() {
+  const iso = PATH.kind === 'iso', $ = id => document.getElementById(id);
+  const fwd = iso ? 'Konprimitu ▶' : 'Aurrera ▶', back = iso ? '◀ Hedatu' : '◀ Atzera';
+  $('tPlayF').textContent = fwd; $('tPlayB').textContent = back;
+  $('tPlayF').classList.toggle('on', S.play > 0); $('tPlayB').classList.toggle('on', S.play < 0);
+  $('tPath').textContent = iso ? `Isoterma · T/Tₖ = ${f(S.T, 3)} · ${f(degC(S.T), 1)} °C${S.mode === 'meta' ? ' · lagin garbia' : ''}`
+    : PATH.kind === 'isochore' ? `Isokora · v/vₖ = ${f(PATH.v, 2)} · berotu ${f(degC(PATH.T0), 1)} → ${f(degC(PATH.T1), 1)} °C` : 'Puntu kritikoa inguratzen · P–T diagraman laukizuzena';
+  let msg;
+  if (S.pauseMsg && EV[S.pauseMsg]) msg = `<b>Geldialdia · ${md(EV[S.pauseMsg].pt)}</b>${md(EV[S.pauseMsg].txt)}. Azaldu, eta sakatu ▶ jarraitzeko.`;
+  else if (S.pauseMsg === 'end') msg = `<b>Amaiera</b>Bidearen muturrean. ${iso ? '◀ Hedatu atzera joateko' : '◀ Atzera'}, edo aukeratu beste bide bat.`;
+  else if (S.play) msg = `<b>${S.play > 0 ? fwd : back}</b>${S.playTo !== null ? 'hurrengo geldialdiraino…' : (S.autoPause ? 'gertaera bakoitzean geldituko da.' : 'gelditu gabe.')}`;
+  else msg = '<b>Geldirik</b>▶ aurrera · ◀ atzera · ‹ › pausoka · ⇥ hurrengo geldialdia · edo arrastatu bidea.';
+  msg += TEX.ready ? '' : ' ';
+  if (msg !== lastStatus) { $('tStatus').innerHTML = msg; lastStatus = msg; }
+  drawScrub();
+}
+
+// ---------- presets and input ----------
+const PRESETS = {
+  callen() { setMode('eq'); setPath('iso'); resetState(0.90, VMAX); },
+  meta() { setMode('meta'); setPath('iso'); resetState(0.90, VMAX); },
+  isochore() { setMode('eq'); setPath('isochore', { v: 1.0, T0: 0.92, T1: 1.06 }); },
+  sc() { setMode('eq'); setPath('iso'); resetState(1.05, VMAX); },
+  around() { setMode('eq'); setPath('around'); },
+};
+function setMode(m) {
+  S.mode = m; SCR.key = '';
+  document.getElementById('mEq').setAttribute('aria-pressed', m === 'eq');
+  document.getElementById('mMeta').setAttribute('aria-pressed', m === 'meta');
+  document.getElementById('modeHint').textContent = m === 'eq'
+    ? 'Laginean hautsa eta nukleoak daude: trantsizioa D eta O puntuetan hasten da, beheko inguratzailean.'
+    : 'Lagin garbia, poliki aldatua: nukleorik ez. Gasa D-tik haratago konprimi daiteke (gainasea) eta likidoa O-tik haratago hedatu (gainberotua).';
+  if (m === 'eq' && (S.branch === 'gasM' || S.branch === 'liqM')) { const was = S.branch; S.branch = 'mix'; fire(was === 'gasM' ? 'knockF' : 'knockM'); }
+}
+function bindInput() {
+  const $ = id => document.getElementById(id);
+  $('tPlayF').onclick = () => (S.play > 0 ? pause() : play(1));
+  $('tPlayB').onclick = () => (S.play < 0 ? pause() : play(-1));
+  $('tPause').onclick = () => pause();
+  $('tStart').onclick = toStart;
+  $('tStepB').onclick = () => stepBy(-0.01);
+  $('tStepF').onclick = () => stepBy(0.01);
+  $('tNext').onclick = nextStop;
+  $('tAuto').onchange = e => { S.autoPause = e.target.checked; };
+  $('bKnock').onclick = knock;
+  $('bReset').onclick = () => { setMode('eq'); setPath('iso'); resetState(0.90, VMAX); S.seen.clear(); };
+  $('speed').onchange = e => { S.speed = +e.target.value; };
+  $('mEq').onclick = () => setMode('eq');
+  $('mMeta').onclick = () => setMode('meta');
+  $('sV').oninput = e => { toIso(); S.vRate = 1.6; S.vT = clamp(+e.target.value / ML_PER_V, vMin(S.T), VMAX); };
+  $('sT').oninput = e => { toIso(); S.TRate = 0.12; S.TT = clamp(+e.target.value, TMIN, TMAX); };
+  document.querySelectorAll('.chip[data-p]').forEach(b => b.onclick = () => { S.vRate = 2.0; S.TRate = 0.15; PRESETS[b.dataset.p](); });
+  // drag on the P-v diagram
+  const pv = $('cPV'); let dragging = false;
+  const pick = e => { const r = pv.getBoundingClientRect(), px = (e.clientX - r.left) * charts.pv.W / r.width; toIso(); S.vRate = 2.0; S.vT = clamp(charts.pv.ix(px), vMin(S.T), VMAX); };
+  pv.addEventListener('pointerdown', e => { dragging = true; pv.setPointerCapture(e.pointerId); pick(e); });
+  pv.addEventListener('pointermove', e => { if (dragging) pick(e); });
+  pv.addEventListener('pointerup', () => { dragging = false; });
+  // turn the hand wheel
+  const wh = $('wheel'), rig = $('rig'); let wx = null;
+  wh.addEventListener('pointerdown', e => { wx = e.clientX; rig.setPointerCapture(e.pointerId); });
+  rig.addEventListener('pointermove', e => { if (wx === null) return; const dx = e.clientX - wx; wx = e.clientX; toIso(); S.vRate = 2.0; S.vT = clamp(S.vT - dx * 0.012, vMin(S.T), VMAX); });
+  rig.addEventListener('pointerup', () => { wx = null; });
+  // scrub along the path
+  const sc = $('scrub'); let scr = false;
+  const sPick = e => { const r = sc.getBoundingClientRect(), x = (e.clientX - r.left) * SCR.W / r.width; goTo(clamp((x - SX0) / (SCR.W - 2 * SX0), 0, 1)); };
+  sc.addEventListener('pointerdown', e => { scr = true; sc.setPointerCapture(e.pointerId); sPick(e); });
+  sc.addEventListener('pointermove', e => { if (scr) sPick(e); });
+  sc.addEventListener('pointerup', () => { scr = false; });
+  document.addEventListener('keydown', e => {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (/INPUT|SELECT|TEXTAREA/.test(tag)) return;
+    if (e.code === 'Space' && tag !== 'BUTTON') { e.preventDefault(); S.play ? pause() : play(S.lastPlay || 1); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); stepBy((e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 0.05 : 0.01)); }
+    else if (e.key === 'n' || e.key === 'N') nextStop();
+    else if (e.key === 'k' || e.key === 'K') knock();
+    else if (e.key === 'Home') toStart();
+  });
+}
+
+// ---------- main loop ----------
+function onTexReady() {
+  TEX.ready = true;
+  rebuildAll(); buildFeatures(); renderLog(); lastStageKey = ''; lastStatus = '';
+  MathJax.typesetPromise([document.querySelector('.wrap')]).catch(() => {});
+}
+function rebuildAll() { buildPV(); buildMU(); buildPT(); buildG(); STATIC.T = S.T; sampleResize(); readTokens(); SCR.key = ''; }
+let tPrev = performance.now(), tokT = 0;
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0.001, (now - tPrev) / 1000)); tPrev = now; S.t += dt;
+  transportStep(dt);
+  const D = derive();
+  if (STATIC.T !== S.T) { buildPV(); buildMU(); STATIC.T = S.T; }
+  drawPV(D); drawMU(D); drawPT(D); drawG(D, dt);
+  sampleStep(D, dt); drawRig(D, dt);
+  renderReadout(D); renderStage(D); renderFeatures(D); renderTransport();
+  if ((tokT += dt) > 2) { tokT = 0; readTokens(); }
+  requestAnimationFrame(frame);
+}
+function start() {
+  window.__onTex = onTexReady;
+  initRig(); buildFeatures(); bindInput(); setMode('eq'); setPath('iso'); resetState(0.90, VMAX);
+  rebuildAll();
+  if (window.__texReady) onTexReady();
+  const h = location.hash.slice(1); if (PRESETS[h]) PRESETS[h]();
+  let rT = null; new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(rebuildAll, 80); }).observe(document.querySelector('.app'));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readTokens);
+  requestAnimationFrame(t => { tPrev = t; frame(t); });
+}
+start();
+</script>
+
+</body>
+</html>

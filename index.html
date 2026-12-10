@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fase-trantsizioak: laborategi birtuala</title>
+<meta name="description" content="Lehen ordenako fase-trantsizioa, SF₆-ren puntu kritikoaren aparatuan: bi simulazio interaktibo (Termodinamika, 09. gaia).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eceee9;--surface:#fafbf8;--ink:#17201c;--ink-2:#34403b;--muted:#5b6863;--line:#d3d9d4;--accent:#1d5c48;--accent-soft:#dcebe4;
+  --sans:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;--serif:"Crimson Pro",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme: dark){:root{color-scheme:dark;--bg:#0e1412;--surface:#151d1a;--ink:#e3ebe7;--ink-2:#c3cfca;--muted:#9aa8a2;--line:#2b3632;--accent:#62c29b;--accent-soft:#1d3a30}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+main{max-width:980px;margin:0 auto;padding-inline:16px;padding-block:40px 48px}
+h1{font:600 clamp(32px,5vw,46px)/1.05 var(--sans);margin:0;letter-spacing:-.01em}
+h1 span{color:var(--accent)}
+.lead{font:italic 21px/1.4 var(--serif);color:var(--muted);margin:10px 0 28px;max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+a.card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;transition:border-color .2s,background .2s}
+a.card:hover,a.card:focus-visible{border-color:var(--accent);background:var(--accent-soft);outline:none}
+.card h2{font:600 26px/1.1 var(--sans);margin:0}
+.card h2 span{color:var(--accent)}
+.card p{font:18px/1.45 var(--serif);margin:0;color:var(--ink-2)}
+.card .go{margin-top:auto;font:500 15px var(--sans);color:var(--accent)}
+.card .tag{font:12px var(--mono);color:var(--muted)}
+.notes{margin-top:28px;display:grid;gap:10px;font:17px/1.45 var(--serif);color:var(--ink-2);max-width:74ch}
+.notes b{font-family:var(--sans)}
+footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font:14px var(--sans);color:var(--muted)}
+footer a{color:inherit}
+@media (max-width:720px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Fase-trantsizioak, <span>laborategi birtuala</span></h1>
+  <p class="lead">Lehen ordenako fase-trantsizioa, SF₆-ren puntu kritikoaren aparatuan: gasa konprimitzen da, lehen tanta agertzen da, eta likidoa eta gasa batera bizi dira. Termodinamika, 09. gaia.</p>
+
+  <div class="cards">
+    <a class="card" href="lehen-tanta/">
+      <span class="tag">laborategia + diagramak</span>
+      <h2>Lehen <span>tanta</span></h2>
+      <p>Isoterma batean zehar mugitu egoera eta ikusi trantsizioa aldi berean bost lekutan: kapilarra eta molekulak, \(P\)–\(v\) diagrama (azalera berdinak, palanka), \(G(v)\), \(\mu(P)\) eta \(P\)–\(T\) fase-diagrama (Clapeyron). Metaegonkortasuna eta puntu kritikoa ere bai.</p>
+      <span class="go">Ireki →</span>
+    </a>
+    <a class="card" href="meniskoa/">
+      <span class="tag">aparatua, argiz ikusita</span>
+      <h2>Menis<span>koa</span></h2>
+      <p>Kapilarra izpi-trazaketaz: ez dira molekulak ikusten, errefrakzio-indizea baizik. Lehen tantak, meniskoa, irakitea, nukleazio-lainoa eta opaleszentzia kritikoa, kamera geldoan.</p>
+      <span class="go">Ireki →</span>
+    </a>
+  </div>
+
+  <div class="notes">
+    <div><b>Nola erabili.</b> Nabigatzailean irekitzen dira, ezer instalatu gabe, ordenagailuan edo mugikorrean. <i>Meniskoa</i>-k WebGL2 behar du (Chrome, Firefox, Safari edo Edge berriak).</div>
+    <div><b>Eredua.</b> van der Waals-en egoera-ekuazio laburtua eta azalera berdinen araua, SF₆-ren konstante kritikoekin (\(T_k = 45.6\ ^\circ\mathrm{C}\), \(P_k = 37.6\ \mathrm{bar}\)). Kualitatiboki zuzena da, ez kuantitatiboki.</div>
+  </div>
+
+  <footer>
+    Josu M. Igartua · UPV/EHU · Termodinamika eta Fisika Estatistikoa ·
+    <a href="https://creativecommons.org/licenses/by/4.0/deed.eu" rel="license">CC BY 4.0</a> lizentziapean: libre erabili, partekatu eta egokitu daiteke, egilea aipatuz.
+  </footer>
+</main>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' }, options: { enableMenu: false } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+</body>
+</html>

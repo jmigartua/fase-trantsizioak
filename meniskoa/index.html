@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Meniskoa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#eceee9; --surface:#fafbf8; --surface-2:#f1f3ef; --ink:#17201c; --ink-2:#34403b; --muted:#5b6863; --faint:#8b9792;
+  --line:#d3d9d4; --accent:#1d5c48; --accent-ink:#fff; --accent-soft:#dcebe4; --meta:#cf7a10;
+  --stage:#0b0f0e; --hud:rgba(10,14,13,.62); --hud-ink:#e8efeb; --hud-mut:#a9b8b1;
+  --sans:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --serif:"Crimson Pro",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ color-scheme:dark;
+    --bg:#0e1412; --surface:#151d1a; --surface-2:#1a2420; --ink:#e3ebe7; --ink-2:#c3cfca; --muted:#9aa8a2; --faint:#6e7c76;
+    --line:#2b3632; --accent:#62c29b; --accent-ink:#0b1310; --accent-soft:#1d3a30; --meta:#f0a443; }
+}
+:root[data-theme="dark"]{ color-scheme:dark;
+  --bg:#0e1412; --surface:#151d1a; --surface-2:#1a2420; --ink:#e3ebe7; --ink-2:#c3cfca; --muted:#9aa8a2; --faint:#6e7c76;
+  --line:#2b3632; --accent:#62c29b; --accent-ink:#0b1310; --accent-soft:#1d3a30; --meta:#f0a443; }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;margin:0}
+.wrap{max-width:1500px;margin:0 auto;padding-inline:16px;padding-block:14px 30px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin-bottom:12px}
+header h1{font:600 clamp(28px,3vw,38px)/1 var(--sans);margin:0;letter-spacing:-.01em}
+header h1 span{color:var(--accent)}
+header p{font:italic 18px var(--serif);color:var(--muted);margin:4px 0 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;color:var(--ink-2);font:500 14px var(--sans);padding:7px 11px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.stage{position:relative;width:100%;aspect-ratio:16/9;max-height:76vh;background:var(--stage);border-radius:12px;overflow:hidden;border:1px solid #000;touch-action:none;user-select:none}
+.stage canvas#view{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.stage canvas#view:active{cursor:grabbing}
+.hud{position:absolute;color:var(--hud-ink);font:13px var(--mono);background:var(--hud);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:9px;padding:9px 11px}
+.hud.tl{left:12px;top:12px;display:grid;grid-template-columns:auto auto;gap:2px 10px;font-variant-numeric:tabular-nums}
+.hud.tl .k{color:var(--hud-mut);font-family:var(--serif);font-size:15px}
+.hud.tl .v{text-align:right;white-space:nowrap}
+.hud.gauge{left:12px;bottom:12px;padding:6px}
+.hud.ov{right:12px;top:12px;bottom:12px;padding:6px;width:74px}
+.hud.ov canvas{width:100%;height:100%;display:block;cursor:pointer}
+.caption{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(760px,70%);text-align:center;font:italic 21px/1.3 var(--serif);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);background:rgba(0,0,0,.38);padding:6px 14px;border-radius:8px;opacity:0;transition:opacity .5s}
+.caption b{font-style:normal;font-family:var(--sans);color:#9fe3c4;margin-right:8px}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;color:#dde;font:16px var(--sans);padding:24px;text-align:center}
+.zb{font:600 14px var(--sans);width:24px;height:22px;border:1px solid rgba(255,255,255,.3);border-radius:5px;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;margin-right:3px}
+.camtip{position:absolute;right:98px;bottom:12px;font:12px var(--sans);color:var(--hud-mut);background:var(--hud);padding:4px 8px;border-radius:6px}
+.controls{margin-top:12px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:12px 20px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:500 14px var(--sans);padding:7px 11px;border-radius:7px;cursor:pointer}
+.btn:hover{border-color:var(--faint)} .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.on{box-shadow:0 0 0 2px var(--accent)} .btn[disabled]{opacity:.4;cursor:default}
+.btn.knock{border-color:var(--meta);color:var(--meta)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slider label{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--ink-2)}
+.slider label b{font:500 13px var(--mono);color:var(--ink);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0}
+select{font:14px var(--sans);background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+.chk{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;color:var(--ink-2);white-space:nowrap}
+.presets{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.presets span{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:4px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink-2);font:500 13px var(--sans);padding:5px 10px;border-radius:999px;cursor:pointer}
+.chip:hover{background:var(--accent-soft);border-color:var(--accent)}
+.notes{margin-top:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.note h2{font:600 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;color:var(--ink-2)}
+.note p{font:16px/1.4 var(--serif);margin:0 0 6px;color:var(--ink)}
+.note p.m{color:var(--muted);font-size:15px}
+.kbd{font:12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--muted)}
+@media (max-width:1000px){ .controls{grid-template-columns:minmax(0,1fr)} .notes{grid-template-columns:minmax(0,1fr)} .stage{aspect-ratio:4/5;max-height:none} .caption{font-size:17px;max-width:86%} .hud.tl{font-size:11.5px} }
+@media (prefers-reduced-motion: reduce){ .caption{transition:none} }
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <h1>Menis<span>koa</span></h1>
+    <p>SF₆-ren kapilarra, argiz ikusita: errefrakzioa, meniskoa, tantak eta opaleszentzia kritikoa</p>
+  </div>
+  <div class="seg" role="group" aria-label="Lagina">
+    <button id="mEq" aria-pressed="true">Oreka (nukleoekin)</button>
+    <button id="mMeta" aria-pressed="false">Lagin garbia</button>
+  </div>
+</header>
+
+<div class="stage" id="stage">
+  <canvas id="view" aria-label="Kapilarraren irudi errealista, izpi-trazaketa bidez"></canvas>
+  <div class="hud tl" id="hud">
+    <span class="k">\(T\)</span><span class="v" id="hT">—</span>
+    <span class="k">\(T-T_k\)</span><span class="v" id="hdT">—</span>
+    <span class="k">\(P\)</span><span class="v" id="hP">—</span>
+    <span class="k">\(V\)</span><span class="v" id="hV">—</span>
+    <span class="k">egoera</span><span class="v" id="hPh">—</span>
+    <span class="k">\(x_l\)</span><span class="v" id="hX">—</span>
+    <span class="k">\(n_g\,/\,n_l\)</span><span class="v" id="hN">—</span>
+    <span class="k">\(\sigma,\ \ell_c\)</span><span class="v" id="hS">—</span>
+    <span class="k">\(\tau_{540}\)</span><span class="v" id="hTau">—</span>
+  </div>
+  <div class="hud gauge"><svg id="gauge" viewBox="-52 -52 104 104" width="104" height="104" aria-label="Manometroa"></svg></div>
+  <div class="hud ov"><canvas id="ov" aria-label="Kapilar osoa eta kameraren leihoa"></canvas></div>
+  <div class="camtip" id="camtip"><button class="zb" id="zIn" title="Hurbildu">＋</button><button class="zb" id="zOut" title="Urrundu">－</button> arrastatu: biratu / mugitu · gurpila: zoom · klik bikoitza: jarraitu</div>
+  <div class="caption" id="caption"></div>
+</div>
+
+<section class="controls" aria-label="Kontrolak">
+  <div class="row">
+    <button class="btn" id="tStart" title="Hasierara">⏮</button>
+    <button class="btn" id="tBack">◀ Hedatu</button>
+    <button class="btn" id="tPause" title="Gelditu (espazioa)">❚❚</button>
+    <button class="btn primary" id="tFwd">Konprimitu ▶</button>
+    <select id="speed" aria-label="Abiadura (kamera geldoa)" title="Dena moteltzen da: gurpila, tantak, burbuilak, uhinak eta lainoa"><option value="0.1">×0.1</option><option value="0.25">×0.25</option><option value="0.5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option></select>
+    <label class="chk" for="tAuto"><input type="checkbox" id="tAuto" checked> Gelditu gertaeretan</label>
+    <button class="btn knock" id="bKnock" disabled>Kolpe txiki bat</button>
+  </div>
+  <div class="slider">
+    <label for="sV"><span>Bolumena (gurpila)</span><b id="lV">—</b></label>
+    <input type="range" id="sV" min="0.30" max="4.00" step="0.001" value="4">
+  </div>
+  <div class="slider">
+    <label for="sT"><span>Termostatoa (fina \(T_k\)-ren inguruan)</span><b id="lT">—</b></label>
+    <input type="range" id="sT" min="-1000" max="1000" step="1" value="-600">
+  </div>
+  <div class="presets">
+    <span>Bideak</span>
+    <button class="chip" data-p="iso">Isoterma, 13.7 °C</button>
+    <button class="chip" data-p="crit">Puntu kritikora hurbildu (isokora)</button>
+    <button class="chip" data-p="sc">Superkritikoa, 50 °C</button>
+    <button class="chip" data-p="meta">Lurrun gainasea</button>
+    <span style="margin-left:auto">Atzealdea</span>
+    <div class="seg" role="group" aria-label="Atzealdea"><button id="bgW" aria-pressed="true">Horma</button><button id="bgS" aria-pressed="false">Marradun txartela</button></div>
+    <label class="chk" for="cFollow"><input type="checkbox" id="cFollow" checked> Kamerak meniskoa jarraitzen du</label>
+  </div>
+</section>
+
+<section class="notes">
+  <div class="note">
+    <h2>Zer ikusten den</h2>
+    <p>Ez dira molekulak ikusten. Fluido jarraitu baten errefrakzio-indizea ikusten da, \(n(\rho)\), Lorentz-Lorenz-en legeaz: \((n^2-1)/(n^2+2) = A\,\rho\), \(A = 11.7\ \mathrm{cm^3/mol}\). Gasa ia ikusezina da (\(n_g \approx 1.02\)–\(1.04\)), likidoa ez (\(n_l \approx 1.15\)); meniskoa bien arteko kontrastea da, eta \(T_k\)-n desagertzen da.</p>
+    <p class="m">Izpi bakoitza fisikoki trazatzen da: ur-jakaren beira, ura, kapilarraren beira lodia eta fluidoa (Snell, Fresnel, barne-islapen osoa). Merkurioa ispilua da.</p>
+  </div>
+  <div class="note">
+    <h2>Termodinamika</h2>
+    <p>van der Waals-en ekuazio laburtua eta azalera berdinen araua (09. gaia), egoera korrespondenteetan SF₆-ren konstante errealekin: \(T_k = 318.7\ \mathrm{K}\), \(P_k = 37.6\ \mathrm{bar}\), \(v_k = 196.8\ \mathrm{cm^3/mol}\). Meniskoaren forma Young-Laplace-ren ekuaziotik dator, \(\ell_c = \sqrt{\sigma/(\Delta\rho\,g)}\) kapilaritate-luzerarekin eta \(\sigma = \sigma_0(1-T/T_k)^{1.26}\), \(\sigma_0 \approx 55\ \mathrm{mN/m}\) (estimazioa).</p>
+    <p class="m">Kapilarra: barne-erradioa 2 mm (4 mL ↔ 318 mm), kanpokoa 4 mm; lagina 4.42 mmol.</p>
+  </div>
+  <div class="note">
+    <h2>Opaleszentzia eta mugak</h2>
+    <p>Uhertasuna Ornstein-Zernike-ren eredutik: \(\tau \propto k_B T\,\kappa_T\,(\rho\,\partial\varepsilon/\partial\rho)^2/\lambda^4\). \(\kappa_T \to \infty\) denean argi urdina gehiago barreiatzen da: igarotzen dena gorrixka da, barreiatua urdinxka. \(T_k\)-tik 0.1 K-ra baino gutxiagora nabaritzen da, errealitatean bezala; hurbildu poliki.</p>
+    <p class="m">Kualitatiboak dira: tanten nukleazio-lekuak, haien hazkundea eta irristatzea, nukleazio ondoko lainoa, burbuilak eta uhinak. Eremu ertaineko teoria da (\(\gamma = 1\), ez 1.24), eta grabitateak \(T_k\)-ren inguruan sortzen duen dentsitate-gradientea ez dago.</p>
+  </div>
+</section>
+</div>
+
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' }, options: { enableMenu: false } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<script>
+'use strict';
+// Reduced van der Waals fluid: P = 8T/(3v-1) - 3/v^2   (chapter 09, eq. vdw-laburtua)
+// Shared by the page (inlined at build) and by tools/check_vdw.mjs.
+const VDW = (() => {
+  const P = (v, T) => 8 * T / (3 * v - 1) - 3 / (v * v);
+  const dPdv = (v, T) => -24 * T / ((3 * v - 1) ** 2) + 6 / (v ** 3);
+  // f(v) + phi(T), in units of Pk vk:  P = -df/dv
+  const f = (v, T) => -(8 * T / 3) * Math.log(3 * v - 1) - 3 / v;
+  // mu = f + P v  (Gibbs-Duhem integrated along the isotherm), phi(T) dropped
+  const mu = (v, T) => f(v, T) + P(v, T) * v;
+  const bisect = (g, a, b, n = 80) => {
+    let ga = g(a);
+    for (let i = 0; i < n; i++) {
+      const m = 0.5 * (a + b), gm = g(m);
+      if ((gm > 0) === (ga > 0)) { a = m; ga = gm; } else b = m;
+    }
+    return 0.5 * (a + b);
+  };
+  // spinodal: 4 T v^3 = (3v-1)^2 ; M (minimum, liquid side) and F (maximum, gas side)
+  const spinodal = (T) => {
+    if (T >= 1) return null;
+    const h = (v) => 4 * T * v ** 3 - (3 * v - 1) ** 2;
+    const vM = bisect(h, 1 / 3 + 1e-9, 1);
+    const vF = bisect(h, 1, 50);
+    return { vM, vF, PM: P(vM, T), PF: P(vF, T) };
+  };
+  // the three roots of P(v,T) = p in the loop
+  const roots = (p, T, sp) => {
+    const g = (v) => P(v, T) - p;
+    return [bisect(g, 1 / 3 + 1e-12, sp.vM), bisect(g, sp.vM, sp.vF), bisect(g, sp.vF, 400)];
+  };
+  // equal areas: mu(v_l) = mu(v_g) at the same pressure
+  const cache = new Map();
+  const maxwell = (T) => {
+    if (T >= 1) return null;
+    const key = T.toFixed(6);
+    if (cache.has(key)) return cache.get(key);
+    const sp = spinodal(T);
+    const lo = Math.max(sp.PM, 1e-9), hi = sp.PF;
+    const g = (p) => { const r = roots(p, T, sp); return mu(r[0], T) - mu(r[2], T); };
+    const Ps = bisect(g, lo + 1e-12, hi - 1e-12, 90);
+    const r = roots(Ps, T, sp);
+    const out = { T, Ps, vl: r[0], vg: r[2], vK: r[1], ...sp };
+    cache.set(key, out);
+    return out;
+  };
+  // latent heat per mole, in units of R Tk:  l = T ds,  ds = R ln((3vg-1)/(3vl-1))
+  const latent = (T) => { const m = maxwell(T); return m ? T * Math.log((3 * m.vg - 1) / (3 * m.vl - 1)) : 0; };
+  return { P, dPdv, f, mu, spinodal, maxwell, latent, bisect };
+})();
+if (typeof module !== 'undefined') module.exports = VDW;
+
+
+// ===================== physical model =====================
+const U = { Tk: 318.7, Pk: 37.6, vc: 196.8, M: 146.06 };   // SF6 critical constants (corresponding states)
+const VMAX = 4.6, ML_PER_V = 4.0 / VMAX;                    // 4.0 mL of capillary at v = 4.6 vk
+const PMAX = 58 / U.Pk;
+const G = { R1: 2.0, R2: 4.0, R3: 14.0, R4: 16.0, YTOP: 330 };  // mm
+const AREA = Math.PI * G.R1 * G.R1, MM_PER_ML = 1000 / AREA;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const f = (x, d) => (Number.isFinite(x) ? x.toFixed(d) : '∞');
+const degC = T => T * U.Tk - 273.15, bar = P => P * U.Pk, mL = v => v * ML_PER_V;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Maxwell construction with a fine cache (the approach to Tk needs sub-millikelvin resolution)
+const MW = new Map();
+function maxwell(T) {
+  if (T >= 1 - 3e-7) return null;
+  const key = T.toPrecision(11); const hit = MW.get(key); if (hit) return hit;
+  const sp = VDW.spinodal(T), lo = Math.max(sp.PM, 1e-9), hi = sp.PF;
+  const roots = p => { const g = v => VDW.P(v, T) - p; return [VDW.bisect(g, 1 / 3 + 1e-12, sp.vM, 90), VDW.bisect(g, sp.vF, 400, 90)]; };
+  const Ps = VDW.bisect(p => { const r = roots(p); return VDW.mu(r[0], T) - VDW.mu(r[1], T); }, lo + 1e-14, hi - 1e-14, 100);
+  const r = roots(Ps), m = { Ps, vl: r[0], vg: r[1], ...sp };
+  if (MW.size > 4000) MW.clear(); MW.set(key, m); return m;
+}
+const nOf = v => { const L = 11.7 / (v * U.vc); return Math.sqrt((1 + 2 * L) / (1 - L)); };   // Lorentz-Lorenz
+const kapRed = (v, T) => -1 / (v * VDW.dPdv(v, T));                                          // kappa_T * Pk
+// Ornstein-Zernike turbidity, mm^-1, at 620 / 540 / 460 nm
+function turbidity(v, T) {
+  const kap = Math.max(0, kapRed(v, T)), n = nOf(v), e = n * n, X = (e - 1) * (e + 2) / 3;
+  const xi = 0.25 * Math.sqrt(Math.max(kap, 0.5) / 0.5);   // correlation length, nm (mean field: xi^2 ~ kappa)
+  return [620, 540, 460].map(lam => { const k = 2 * Math.PI * n / lam; return 1.058e-3 * T * kap * X * X / (1 + 2 * (k * xi) ** 2) * (550 / lam) ** 4; });
+}
+function vMin(T) { const hi = T < 1 ? VDW.spinodal(T).vM : 8; return VDW.bisect(v => VDW.P(v, T) - PMAX, 1 / 3 + 1e-9, hi, 60); }
+
+// ---------- state machine (as in the chapter: D, O, F, M; clean sample = metastable) ----------
+const S = { T: 0.9, TT: 0.9, u: -600, uT: -600, v: VMAX, vT: VMAX, mode: 'eq', branch: 'gas', play: 0, path: 'iso', speed: 1, autoPause: true, t: 0, lastDir: -1, critSeen: false };
+function eqBranch(T, v) { const m = maxwell(T); if (!m) return 'sc'; return v >= m.vg ? 'gas' : v <= m.vl ? 'liq' : 'mix'; }
+function nextBranch(prev, T, v) {
+  const b = eqBranch(T, v);
+  if (b !== 'mix' || S.mode === 'eq') return { b };
+  const sp = VDW.spinodal(T);
+  if (prev === 'gas' || prev === 'gasM') return v > sp.vF ? { b: 'gasM' } : { b: 'mix', ev: 'nucF' };
+  if (prev === 'liq' || prev === 'liqM') return (v < sp.vM && VDW.P(v, T) > 0) ? { b: 'liqM' } : { b: 'mix', ev: 'nucM' };
+  return { b: 'mix' };
+}
+function step(T, v) {
+  const prev = S.branch; if (v !== S.v) S.lastDir = Math.sign(v - S.v);
+  S.T = T; S.v = v;
+  const r = nextBranch(prev, T, v); S.branch = r.b;
+  if (r.ev) fire(r.ev);
+  else if (prev !== r.b) {
+    const k = ({ 'gas>mix': 'D_in', 'mix>liq': 'O_out', 'liq>mix': 'O_in', 'mix>gas': 'D_out', 'gas>gasM': 'gasM', 'liq>liqM': 'liqM' })[prev + '>' + r.b];
+    if (k) fire(k);
+    if (prev === 'sc' && r.b !== 'sc') fire('Tk_down');
+    if (prev !== 'sc' && r.b === 'sc') fire('Tk_up');
+  }
+}
+const CAPS = {
+  D_in: ['D', 'Lehen tanta: lurruna asea dago, eta hormetan kondentsatzen hasten da.'],
+  O_out: ['O', 'Azken burbuila desagertu da: kapilarra likidoz beteta dago.'],
+  O_in: ['O', 'Lehen burbuila: likidoa lurruntzen hasten da.'],
+  D_out: ['D', 'Azken tanta lurrundu da: gasa bakarrik, ikusezina.'],
+  gasM: ['D', 'Lurrun gainasea: P > Pₛ, baina ez da tantarik sortzen, nukleorik ez dagoelako.'],
+  liqM: ['O', 'Likido gainberotua: P < Pₛ, baina ez da burbuilarik sortzen.'],
+  nucF: ['F', 'Espinodala: lainoa! Tanta txikiek argia barreiatzen dute eta euria bezala erortzen dira.'],
+  nucM: ['M', 'Espinodala: irakite bortitza.'],
+  knockF: ['⚡', 'Kolpea: nukleoak sortu dira, eta lurruna bat-batean kondentsatzen da.'],
+  knockM: ['⚡', 'Kolpea: burbuilak bat-batean; likidoak irakiten du.'],
+  Tk_up: ['Tₖ', 'Tₖ gainditu da: meniskoa desagertu da. Fluido bakarra.'],
+  Tk_down: ['Tₖ', 'Tₖ-tik behera: laino kritikoa, eta meniskoa berriro agertzen da.'],
+  crit: ['κ→∞', 'Opaleszentzia kritikoa: argi igarotzailea gorrixka, barreiatua urdinxka.'],
+};
+const PAUSE = new Set(['D_in', 'O_out', 'O_in', 'D_out', 'gasM', 'liqM', 'nucF', 'nucM', 'Tk_up', 'Tk_down', 'crit']);
+let capTimer = null;
+function fire(k) {
+  const el = document.getElementById('caption');
+  el.innerHTML = `<b>${CAPS[k][0]}</b>${CAPS[k][1]}`; el.style.opacity = 1;
+  clearTimeout(capTimer); capTimer = setTimeout(() => { if (!S.play || !PAUSE.has(k)) el.style.opacity = 0; }, 6500);
+  KIN.onEvent(k);
+  if (S.play && S.autoPause && PAUSE.has(k)) pause();
+}
+function knock() { if (S.branch === 'gasM') { S.branch = 'mix'; fire('knockF'); } else if (S.branch === 'liqM') { S.branch = 'mix'; fire('knockM'); } }
+
+// thermostat slider: non-linear around Tk so that millikelvins are reachable
+const uToDT = u => { const x = Math.abs(u) / 1000, g = (Math.pow(10, 3 * x) - 1) / 999; return u < 0 ? -66 * g : 20 * g; };
+const dTtoU = dT => { const A = dT < 0 ? 66 : 20, x = Math.log10(1 + 999 * Math.abs(dT) / A) / 3; return Math.sign(dT) * 1000 * x; };
+const uToT = u => 1 + uToDT(u) / U.Tk;
+
+// ===================== kinetics: drops, bubbles, fog, ripples =====================
+const VCAP = 0.5118;            // cap volume / a^3 for a 35° contact angle
+const A_SLIDE = 0.55, FOG_N = 256, FOG_Y0 = G.YTOP - 4.15 * MM_PER_ML, FOG_DY = 4.15 * MM_PER_ML / FOG_N;
+const KIN = {
+  drops: [], bubs: [], fog: new Float32Array(FOG_N), fogAge: 0, fogR: 0.005, rip: [], lastVl: null, Ql: 0, firstPending: false, Vpool: 0, yMen: 0,
+  dropVol() { let s = 0; for (const d of this.drops) s += VCAP * d.a ** 3; return s; },
+  fogVol() { let s = 0; for (let i = 0; i < FOG_N; i++) s += this.fog[i]; return s; },
+  addRipple(x, z, amp) { this.rip.push([x, z, S.t, amp]); if (this.rip.length > 6) this.rip.shift(); },
+  onEvent(k) {
+    const D = derive(), g = geom(D);
+    if (k === 'D_in') { this.firstPending = true; this.firstDone = false; }
+    if (k === 'nucF' || k === 'knockF' || k === 'Tk_down') {
+      const Vl = D.Vl, share = k === 'Tk_down' ? 0.8 : 0.65, y0 = g.yHg, y1 = G.YTOP;
+      let n = 0; for (let i = 0; i < FOG_N; i++) { const y = FOG_Y0 + (i + 0.5) * FOG_DY; if (y > y0 && y < y1) n++; }
+      for (let i = 0; i < FOG_N; i++) { const y = FOG_Y0 + (i + 0.5) * FOG_DY; if (y > y0 && y < y1) this.fog[i] += share * Vl / Math.max(1, n); }
+      this.fogAge = 0; this.fogR = k === 'Tk_down' ? 0.003 : 0.005;
+      if (k !== 'Tk_down') for (let i = 0; i < 45; i++) this.spawnDrop(g, 0.05 + Math.random() * 0.2, false);
+    }
+    if (k === 'nucM' || k === 'knockM') for (let i = 0; i < 60; i++) this.spawnBub(g, 'burst');
+    if (k === 'O_in') { this.evapT = 0; this.firstBub = true; }
+  },
+  spawnDrop(g, a, front, sliding) {
+    const lo = Math.max(g.yMen + 1.5, CAM.y - 26), hi = Math.min(G.YTOP - 0.5, CAM.y + 26);
+    if (hi <= lo) return null;
+    const d = { th: front ? (Math.random() - 0.5) * 0.8 : (Math.random() * 2 - 1) * Math.PI, y: sliding ? hi : lo + Math.random() * (hi - lo), a, slide: !!sliding, vy: 0 };
+    if (front && !this.firstDone) { d.y = clamp(CAM.y + (Math.random() * 6 - 1), lo, hi); this.firstDone = true; }
+    this.drops.push(d); return d;
+  },
+  // mode: 'burst' (spinodal), 'bulk' (boiling nuclei in the liquid), 'wall' (heated wall), 'entrain' (gas trapped by a falling drop)
+  spawnBub(g, mode, at) {
+    if (!(g.yMen > g.yHg + 0.25)) return;
+    let r, x, z, y;
+    if (mode === 'entrain') { r = 0.02 + Math.random() * 0.035; x = at[0]; z = at[1]; y = g.yMen - 0.12 - r - Math.random() * 0.5; }
+    else {
+      r = mode === 'burst' ? 0.05 + Math.random() * 0.12 : 0.02 + Math.random() * 0.03;   // vapour nuclei start small and grow
+      const rr = (mode === 'wall' ? 0.8 + 0.15 * Math.random() : Math.sqrt(Math.random())) * (G.R1 - r - 0.08);
+      const ph = Math.random() < 0.65 ? (Math.random() - 0.5) * 2.2 : Math.random() * 2 * Math.PI;
+      x = rr * Math.sin(ph); z = rr * Math.cos(ph);
+      const lo = hgAt(g.yHg, x, z) + r + 0.05, hi = g.yMen - r - 0.1, wlo = Math.max(lo, CAM.y - CAM.H * 0.55);
+      if (hi <= lo) return;
+      y = mode === 'burst' ? lo + Math.random() * (hi - lo) : (Math.random() < 0.6 && hi > wlo ? wlo + Math.random() * (hi - wlo) : lo + Math.random() * (hi - lo));
+    }
+    if (y - r < hgAt(g.yHg, x, z) || y + r > g.yMen) return;
+    this.bubs.push({ x, z, y, r, vy: 0, rmax: 0.07 + Math.random() * 0.09 });   // departure size ~0.1-0.3 mm (Fritz, sigma ~ 3 mN/m)
+  },
+  step(dt, D) {
+    const g0 = geom(D), two = D.b === 'mix';
+    if (!two) {   // single phase: nothing condensed outside the fluid
+      if (this.drops.length || this.bubs.length || this.fogVol() > 0) { this.drops = []; this.bubs = []; this.fog.fill(0); }
+      this.lastVl = null; this.Ql = 0; this.Vpool = 0; return;
+    }
+    const Vl = D.Vl;
+    const q = this.lastVl === null ? 0 : (Vl - this.lastVl) / Math.max(dt, 1e-3); this.lastVl = Vl;
+    this.Ql += (q - this.Ql) * (1 - Math.exp(-dt / 0.25));
+    const yMen = this.yMen || g0.yHg + 0.5;
+    const bandLo = Math.max(yMen + 1, CAM.y - 26), bandHi = Math.min(G.YTOP, CAM.y + 26), Lgas = Math.max(1, G.YTOP - yMen);
+    if (this.firstPending) { this.firstPending = false; const d = this.spawnDrop(g0, 0.2, true); if (d) d.first = S.t; }
+    if (this.Ql > 0) {   // condensation: 60 % on the walls (cooled by the jacket), the rest straight onto the liquid
+      const j = 0.6 * this.Ql / (2 * Math.PI * G.R1 * Lgas);                          // mm^3 per mm^2 per s
+      // each drop grows from what condenses on its own catchment area; the rest is an invisible film draining to the pool
+      const Aband = 2 * Math.PI * G.R1 * Math.max(0, bandHi - bandLo), jr = j / 0.01;
+      const nuc = Math.min(14, 0.012 * Math.max(0.4, Math.sqrt(jr)) * Aband);   // visible nucleation sites per (slowed) second
+      if (Math.random() < nuc * dt) this.spawnDrop(g0, 0.08 + Math.random() * 0.08, Math.random() < 0.5);
+      for (const d of this.drops) if (!d.slide) d.a = Math.cbrt(d.a ** 3 + j * Math.PI * (1.6 * d.a + 0.12) ** 2 * dt / VCAP);
+      // drainage from the wall above the visible band: occasional running drops (the rest is film flow)
+      if (Math.random() < Math.min(1.2, 0.25 * jr) * dt) this.spawnDrop(g0, A_SLIDE * (1.1 + Math.random() * 0.4), false, true);
+    } else if (this.Ql < 0) {   // evaporation: drops shrink, bubbles rise from the hot wall at the bottom
+      const k = Math.min(0.9, -this.Ql * dt / Math.max(1, Vl));
+      for (const d of this.drops) d.a *= Math.cbrt(1 - k * 3);
+      // boiling: nuclei appear in the bulk (and on the heated wall), more and more of them as evaporation goes on
+      if (this.Ql < -0.5) {
+        this.evapT = (this.evapT || 0) + dt;
+        if (this.firstBub) { this.firstBub = false; this.spawnBub(g0, 'bulk'); }
+        let nb = Math.min(90, 6 + -this.Ql * 1.4) * (1 - Math.exp(-this.evapT / 2.5)) * dt;
+        while (nb > 0) { if (Math.random() < Math.min(1, nb)) this.spawnBub(g0, Math.random() < 0.75 ? 'bulk' : 'wall'); nb -= 1; }
+      }
+    }
+    if (this.Ql >= -0.5) this.evapT = Math.max(0, (this.evapT || 0) - 2 * dt);
+    // condensing into a thin, young layer: falling drops trap gas, the layer looks frothy
+    const depth0 = yMen - g0.yHg;
+    if (this.Ql > 0.5 && depth0 > 0.25 && depth0 < 3 && Math.random() < 6 * dt) { const ph = Math.random() * 2 * Math.PI, rr = Math.sqrt(Math.random()) * 1.7; this.spawnBub(g0, 'entrain', [rr * Math.sin(ph), rr * Math.cos(ph)]); }
+    // drops: slide, sweep, coalesce, merge into the pool
+    for (const d of this.drops) {
+      if (!d.slide && d.a > A_SLIDE) d.slide = true;
+      if (d.slide) { const v = clamp(25 + 45 * (d.a / A_SLIDE - 1), 12, 90); d.y -= v * dt; }
+    }
+    this.drops.sort((p, q2) => p.y - q2.y);
+    for (let i = 0; i < this.drops.length; i++) {
+      const a = this.drops[i]; if (a.dead) continue;
+      for (let k = i + 1; k < this.drops.length; k++) {
+        const b = this.drops[k]; if (b.y - a.y > 1.2) break; if (b.dead) continue;
+        let dth = Math.abs(a.th - b.th); dth = Math.min(dth, 2 * Math.PI - dth);
+        if (Math.hypot(dth * G.R1, b.y - a.y) < 0.85 * (a.a + b.a)) {
+          const keep = a.a >= b.a ? a : b, gone = keep === a ? b : a;
+          keep.a = Math.cbrt(a.a ** 3 + b.a ** 3); keep.slide = keep.slide || gone.slide; if (gone.first) keep.first = gone.first; gone.dead = true;
+        }
+      }
+    }
+    for (const d of this.drops) {
+      if (d.dead) continue;
+      const rim = yMen + (MEN.h[23] || 0) * (g0.menS || 0);
+      if (d.y - d.a < rim) {
+        d.dead = true; this.addRipple(0.92 * G.R1 * Math.sin(d.th), 0.92 * G.R1 * Math.cos(d.th), clamp(d.a * 0.03, 0.002, 0.02));
+        const n = 1 + (Math.random() < 0.6 ? 1 : 0); for (let i = 0; i < n; i++) this.spawnBub(g0, 'entrain', [0.8 * G.R1 * Math.sin(d.th + (Math.random() - 0.5) * 0.3), 0.8 * G.R1 * Math.cos(d.th + (Math.random() - 0.5) * 0.3)]);
+      }
+      if (d.y < bandLo - 3 || d.y > bandHi + 3 || d.a < 0.012) d.dead = true;
+    }
+    this.drops = this.drops.filter(d => !d.dead);
+    if (this.drops.length > 120) { this.drops.sort((p, q2) => q2.a - p.a); this.drops.length = 120; }   // keep the largest
+    // bubbles: rise and burst at the meniscus
+    for (const b of this.bubs) {   // vapour bubbles grow while the liquid evaporates, shrink while it condenses
+      if (this.Ql < -0.5) b.r = Math.min(b.rmax || 0.15, b.r + 0.08 * dt); else if (this.Ql > 0.5) b.r -= 0.05 * dt;
+      b.vy = 4 + 70 * b.r; b.y += b.vy * dt;
+      if (b.r < 0.02) b.dead = true;
+      else if (b.y + b.r > yMen) { b.dead = true; this.addRipple(b.x, b.z, 0.004 + b.r * 0.02); }
+    }
+    this.bubs = this.bubs.filter(b => !b.dead);
+    if (this.bubs.length > 64) { this.bubs.sort((p, q2) => Math.abs(p.y - CAM.y) - Math.abs(q2.y - CAM.y)); this.bubs.length = 64; }   // keep those near the camera
+    // fog rains down and joins the pool
+    if (this.fogVol() > 1e-4) {
+      this.fogAge += dt;
+      const vs = Math.min(45, 1.5 + 14 * this.fogAge), fr = clamp(vs * dt / FOG_DY, 0, 1), nf = new Float32Array(FOG_N);
+      for (let i = 0; i < FOG_N; i++) { const c = this.fog[i]; if (!c) continue; nf[i] += c * (1 - fr); if (i > 0) nf[i - 1] += c * fr; }
+      for (let i = 0; i < FOG_N; i++) { const y = FOG_Y0 + (i + 0.5) * FOG_DY; if (y < yMen) nf[i] = 0; }
+      this.fog = nf;
+    }
+    this.Vpool = Math.max(0, Vl - this.dropVol() - this.fogVol());
+  },
+};
+
+// meniscus: Young-Laplace profile of a wetting liquid against a vertical wall, sampled across the bore
+const MEN = { h: new Float32Array(24), rim: 0, lc: 0, sig: 0, key: '' };
+function updateMeniscus(D) {
+  if (!D.m) { MEN.h.fill(0); MEN.rim = 0; MEN.lc = 0; MEN.sig = 0; return; }
+  const key = D.T.toPrecision(8); if (key === MEN.key) return; MEN.key = key;
+  const sig = 55e-3 * Math.pow(1 - D.T, 1.26), drho = (1 / D.m.vl - 1 / D.m.vg) / U.vc * U.M * 1000;
+  const lc = Math.sqrt(sig / (Math.max(drho, 1e-6) * 9.81)) * 1000; MEN.lc = lc; MEN.sig = sig;
+  const yw = Math.SQRT2 * lc, N = 600, xs = [0], ys = [yw];
+  for (let i = 1; i <= N; i++) {   // x(y): dx = cot(phi) dy, cos(phi) = 1 - y^2/(2 lc^2)
+    const y = yw * Math.exp(-i * Math.log(1e5) / N), ym = 0.5 * (y + ys[i - 1]), c = 1 - ym * ym / (2 * lc * lc), s = Math.sqrt(Math.max(1e-12, 1 - c * c));
+    xs.push(xs[i - 1] + c / s * (ys[i - 1] - y)); ys.push(y);
+  }
+  const yAt = d => { if (d <= 0) return yw; for (let i = 1; i <= N; i++) if (xs[i] >= d) { const u = (d - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[i - 1] + u * (ys[i] - ys[i - 1]); } return 0; };
+  const yc = yAt(G.R1); let vol = 0;
+  for (let i = 0; i < 24; i++) { const r = G.R1 * i / 23; MEN.h[i] = yAt(G.R1 - r) - yc; }
+  for (let i = 0; i < 23; i++) { const r = G.R1 * (i + 0.5) / 23; vol += 2 * Math.PI * r * 0.5 * (MEN.h[i] + MEN.h[i + 1]) * G.R1 / 23; }
+  MEN.rim = vol;
+}
+
+function derive() {
+  const T = S.T, v = S.v, b = S.branch, m = T < 1 ? maxwell(T) : null;
+  let P, xl = 0, vL = v, vU = v;
+  if (b === 'mix') { P = m.Ps; xl = (m.vg - v) / (m.vg - m.vl); vL = m.vl; vU = m.vg; } else P = VDW.P(v, T);
+  if (b === 'liq' || b === 'liqM') xl = 1;
+  const Vl = b === 'mix' ? xl * m.vl * ML_PER_V * 1000 : 0;
+  return { T, v, b, m, P, xl, vL, vU, Vl, nU: nOf(vU), nL: nOf(vL), tauU: turbidity(vU, T), tauL: turbidity(vL, T) };
+}
+const HGD = 0.45;   // mercury: convex meniscus height (contact angle ~140°)
+const hgAt = (yHg, x, z) => yHg + HGD * (1 - (Math.hypot(x, z) / G.R1) ** 4);
+const BEAD_MAX = 6;   // mm^3: up to half of the first liquid sits as lenses on the mercury
+const BEADS = Array.from({ length: 14 }, () => { const ph = Math.random() * 2 * Math.PI, rr = 0.25 + Math.sqrt(Math.random()) * 0.95; return { x: rr * Math.sin(ph), z: rr * Math.cos(ph), s: 0.55 + 0.9 * Math.random() }; });
+const BEAD_S3 = BEADS.reduce((a, b) => a + b.s ** 3, 0);
+// volume of liquid lying on the convex mercury below the level y (ring in the corner first, then a layer)
+function layerVol(yHg, y) { let v = 0; const n = 40, dr = G.R1 / n; for (let i = 0; i < n; i++) { const r = (i + 0.5) * dr; v += Math.max(0, y - hgAt(yHg, r, 0)) * 2 * Math.PI * r * dr; } return v; }
+function geom(D) {
+  const yHg = G.YTOP - mL(D.v) * MM_PER_ML;
+  if (D.b !== 'mix') return { yHg, yMen: yHg, menS: 0, beads: [] };
+  const Vp = KIN.Vpool, Vb = 0.5 * Math.min(Vp, BEAD_MAX), Vring = Vp - Vb;
+  const menS = clamp(Vring / (3 * MEN.rim + 1e-6), 0, 1), Vflat = Math.max(0, Vring - menS * MEN.rim);
+  const yMen = VDW.bisect(y => layerVol(yHg, y) - Vflat, yHg - 1e-6, yHg + HGD + Vflat / AREA + 1, 40);
+  const r0 = Vb > 0.005 ? Math.cbrt(Vb / (3.35 * BEAD_S3)) : 0;
+  const beads = r0 > 0 ? BEADS.map(b => { const r = Math.min(b.s * r0, G.R1 - Math.hypot(b.x, b.z) - 0.05); return [b.x, hgAt(yHg, b.x, b.z) + 0.35 * r, b.z, r]; }).filter(b => b[3] > 0.02) : [];
+  return { yHg, yMen, menS, beads };
+}
+
+let VIEWBG = 0;   // 0: tiled wall, 1: striped card
+// ===================== camera =====================
+const CAM = { y: 300, yT: 300, follow: true, H: 16, az: 0.0, el: 0.10, D: 130 };
+
+// ===================== WebGL2 ray tracer =====================
+const FS = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D;
+out vec4 frag;
+uniform vec2 uRes; uniform vec3 uCamPos, uCamFwd, uCamRight, uCamUp; uniform float uFocal, uTime;
+uniform float uR1, uR2, uR3, uR4, uYTop, uYHg, uHgD, uTwo, uYMen; uniform float uMen[24]; uniform vec4 uRip[6];
+uniform float uNU, uNL; uniform vec3 uTauU, uTauL;
+uniform sampler2D uFog; uniform float uFogY0, uFogDY, uFogK; uniform int uFogOn;
+uniform sampler2D uDrops; uniform int uDropN; uniform float uDropRmax;
+uniform sampler2D uBubs; uniform int uBubN; uniform float uBubRmax;
+uniform vec4 uBeads[16]; uniform int uBeadN;
+uniform sampler2D uScale; uniform float uScaleMM; uniform float uExpo; uniform int uBg;
+const float NGL = 1.474, NWA = 1.333, COSC = 0.8192, SINC = 0.5736, EPS = 2e-3;
+const int AIR = 0, JG = 1, WAT = 2, CG = 3, UP = 4, LO = 5, HG = 6;
+
+float hash(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f);
+  return mix(mix(mix(hash(i), hash(i+vec3(1,0,0)), f.x), mix(hash(i+vec3(0,1,0)), hash(i+vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash(i+vec3(0,0,1)), hash(i+vec3(1,0,1)), f.x), mix(hash(i+vec3(0,1,1)), hash(i+vec3(1,1,1)), f.x), f.y), f.z); }
+
+float menH(vec2 q){
+  float r = min(length(q), uR1), fi = r / uR1 * 23.0; int i = int(floor(fi)); int j = min(i + 1, 23);
+  float h = mix(uMen[i], uMen[j], fi - float(i));
+  for (int k = 0; k < 6; k++){ vec4 rp = uRip[k]; float age = uTime - rp.z;
+    if (rp.w > 0.0 && age > 0.0 && age < 2.5){ float d = length(q - rp.xy); float front = 2.9*age;
+      h += rp.w * exp(-age*1.6) * sin(14.0*d - 40.0*age) * exp(-d*0.7) * smoothstep(front + 0.3, front - 0.3, d); } }
+  return uYMen + h;
+}
+float hgH(vec2 q){ float r = min(length(q) / uR1, 1.0); float r2 = r*r; return uYHg + uHgD*(1.0 - r2*r2); }
+vec4 dropAt(int i){ return texelFetch(uDrops, ivec2(i, 0), 0); }
+vec3 dropC(vec4 d, out float R){ R = d.z / SINC; float rc = uR1 + R*COSC; return vec3(rc*sin(d.x), d.y, rc*cos(d.x)); }
+int lbound(sampler2D tex, int n, float y){ int lo = 0, hi = n; for (int k = 0; k < 9; k++){ if (lo >= hi) break; int m = (lo + hi) >> 1; if (texelFetch(tex, ivec2(m, 0), 0).y < y) lo = m + 1; else hi = m; } return lo; }
+bool inDrop(vec3 p){ if (uDropN == 0) return false; int i0 = lbound(uDrops, uDropN, p.y - uDropRmax);
+  for (int k = 0; k < 20; k++){ int i = i0 + k; if (i >= uDropN) break; vec4 d = dropAt(i); if (d.y > p.y + uDropRmax) break; float R; vec3 c = dropC(d, R); if (distance(p, c) < R) return true; } return false; }
+bool inBub(vec3 p){ if (uBubN == 0) return false; int i0 = lbound(uBubs, uBubN, p.y - uBubRmax);
+  for (int k = 0; k < 16; k++){ int i = i0 + k; if (i >= uBubN) break; vec4 b = texelFetch(uBubs, ivec2(i, 0), 0); if (b.y > p.y + uBubRmax) break; if (distance(p, b.xyz) < b.w) return true; } return false; }
+bool inBead(vec3 p){ for (int k = 0; k < 16; k++){ if (k >= uBeadN) break; if (distance(p, uBeads[k].xyz) < uBeads[k].w) return true; } return false; }
+int fluidMed(vec3 p){
+  if (p.y > uYTop) return CG;
+  if (p.y < hgH(p.xz)) return HG;
+  if (uTwo > 0.5){ if (p.y < menH(p.xz)) return inBub(p) ? UP : LO; return (inDrop(p) || inBead(p)) ? LO : UP; }
+  return UP;
+}
+int mediumAt(vec3 p){ float r = length(p.xz); if (r > uR4) return AIR; if (r > uR3) return JG; if (r > uR2) return WAT; if (r > uR1) return CG; return fluidMed(p); }
+float idx(int m){ if (m == AIR) return 1.0; if (m == WAT) return NWA; if (m == UP) return uNU; if (m == LO) return uNL; return NGL; }
+float hitCyl(vec3 ro, vec3 rd, float R){ float a = dot(rd.xz, rd.xz); if (a < 1e-10) return -1.0; float b = dot(ro.xz, rd.xz), c = dot(ro.xz, ro.xz) - R*R, h = b*b - a*c;
+  if (h < 0.0) return -1.0; h = sqrt(h); float t1 = (-b - h)/a, t2 = (-b + h)/a; if (t1 > EPS) return t1; if (t2 > EPS) return t2; return -1.0; }
+
+// the lab around the apparatus: tiled wall far behind (out of focus), a window and lamps for reflections
+vec3 studio(vec3 d){
+  vec3 c = mix(vec3(0.05,0.05,0.05), vec3(0.34,0.33,0.31), smoothstep(-0.4, 0.8, d.y));   // the room around is dimmer than the lit wall behind
+  c += vec3(2.4,2.5,2.7) * smoothstep(0.5, 0.7, -d.x) * smoothstep(-0.25, 0.05, d.y) * (1.0 - smoothstep(0.45, 0.65, d.y));
+  c += vec3(1.8) * smoothstep(0.93, 0.985, d.y);
+  c += vec3(3.2,3.0,2.8) * smoothstep(0.86, 0.95, dot(d, normalize(vec3(0.55, 0.35, 0.75))));
+  return c;
+}
+vec3 wall(vec3 ro, vec3 rd){
+  if (rd.z > -0.05) return studio(rd);
+  if (uBg == 1){   // a striped card 45 mm behind the jacket: refraction shows up as bent and magnified stripes
+    float tc = (-45.0 - ro.z) / rd.z; vec3 pc = ro + rd*tc;
+    if (abs(pc.x) < 60.0){
+      float w = fwidth(pc.x) + 0.05, sx = smoothstep(0.5 - w, 0.5 + w, abs(fract(pc.x/1.6) - 0.5)*2.0);
+      float hy = 1.0 - smoothstep(0.0, 0.12 + fwidth(pc.y), abs(fract(pc.y/10.0 + 0.5) - 0.5)*10.0);
+      return mix(vec3(0.92, 0.91, 0.88), vec3(0.05), max(sx, hy*0.85)) * 0.95;
+    }
+  }
+  float t = (-260.0 - ro.z) / rd.z; vec3 p = ro + rd*t;
+  vec2 g = abs(fract(p.xy/100.0 + 0.5) - 0.5) * 100.0; float grout = 1.0 - smoothstep(1.5, 4.5, min(g.x, g.y));
+  float band = smoothstep(40.0, 60.0, p.y) * (1.0 - smoothstep(85.0, 105.0, p.y));
+  vec3 c = mix(vec3(0.74,0.66,0.52), vec3(0.10,0.31,0.23), band);
+  c = mix(c, c*0.55, 0.85*grout);
+  c *= 0.82 + 0.3*smoothstep(-300.0, 400.0, p.y) + 0.06*(noise(vec3(p.xy*0.02, 1.0)) - 0.5);
+  return c;
+}
+float fogAt(float y){ float fi = (y - uFogY0)/uFogDY - 0.5; int i = int(floor(fi)); if (i < 0 || i > 254) return 0.0;
+  return mix(texelFetch(uFog, ivec2(i, 0), 0).r, texelFetch(uFog, ivec2(i + 1, 0), 0).r, fi - float(i)) * uFogK; }
+vec3 aces(vec3 x){ return clamp((x*(2.51*x + 0.03))/(x*(2.43*x + 0.59) + 0.14), 0.0, 1.0); }
+
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5*uRes) / (0.5*uRes.y);
+  vec3 ro = uCamPos, rd = normalize(uCamFwd*uFocal + uCamRight*uv.x + uCamUp*uv.y);
+  vec3 col = vec3(0.0), thr = vec3(1.0);
+  int med = mediumAt(ro);
+  bool done = false;
+  for (int it = 0; it < 24; it++){
+    float tB = 1e9, t; int kind = 0; vec3 nrm = vec3(0.0);
+    t = hitCyl(ro, rd, uR4); if (t > 0.0 && t < tB){ tB = t; kind = 1; }
+    t = hitCyl(ro, rd, uR3); if (t > 0.0 && t < tB){ tB = t; kind = 2; }
+    t = hitCyl(ro, rd, uR2); if (t > 0.0 && t < tB){ tB = t; kind = 3; }
+    t = hitCyl(ro, rd, uR1); if (t > 0.0 && t < tB){ tB = t; kind = 4; }
+    if (abs(rd.y) > 1e-6){ t = (uYTop - ro.y)/rd.y; if (t > EPS && t < tB && length((ro + rd*t).xz) < uR1){ tB = t; kind = 5; } }
+    bool fluid = (med == UP || med == LO);
+    if (fluid){
+      float tEnd = min(tB, 40.0);
+      vec3 p0 = ro; float fm0 = uTwo > 0.5 ? p0.y - menH(p0.xz) : 1.0, fh0 = p0.y - hgH(p0.xz), tp = 0.0;
+      for (int s = 1; s <= 18; s++){
+        float ts = tEnd*float(s)/18.0; vec3 p = ro + rd*ts;
+        float fh = p.y - hgH(p.xz), fm = uTwo > 0.5 ? p.y - menH(p.xz) : fm0;
+        bool cm = uTwo > 0.5 && fm*fm0 < 0.0, ch = fh < 0.0;
+        if (cm || ch){
+          bool useM = cm; float a = tp, b = ts;
+          for (int k = 0; k < 9; k++){ float mid = 0.5*(a + b); vec3 q = ro + rd*mid; float v = useM ? q.y - menH(q.xz) : q.y - hgH(q.xz); float v0 = useM ? fm0 : fh0; if (v*v0 > 0.0) a = mid; else b = mid; }
+          tB = b; kind = useM ? 6 : 7; break;
+        }
+        tp = ts;
+      }
+      float yA = min(ro.y, ro.y + rd.y*tB), yB = max(ro.y, ro.y + rd.y*tB);
+      if (uTwo > 0.5 && uDropN > 0){
+        int i0 = lbound(uDrops, uDropN, yA - uDropRmax);
+        for (int k = 0; k < 24; k++){ int i = i0 + k; if (i >= uDropN) break; vec4 d = dropAt(i); if (d.y > yB + uDropRmax) break;
+          float R; vec3 c = dropC(d, R); vec3 oc = ro - c; float b = dot(oc, rd), cc = dot(oc, oc) - R*R, h = b*b - cc; if (h < 0.0) continue; h = sqrt(h);
+          float t1 = -b - h, t2 = -b + h, tt = t1 > EPS ? t1 : t2; if (tt <= EPS || tt >= tB) continue;
+          vec3 p = ro + rd*tt; if (length(p.xz) > uR1) continue;
+          tB = tt; kind = 8; nrm = normalize(p - c); }
+      }
+      if (uTwo > 0.5 && uBubN > 0){
+        int i0 = lbound(uBubs, uBubN, yA - uBubRmax);
+        for (int k = 0; k < 16; k++){ int i = i0 + k; if (i >= uBubN) break; vec4 bb = texelFetch(uBubs, ivec2(i, 0), 0); if (bb.y > yB + uBubRmax) break;
+          vec3 oc = ro - bb.xyz; float b = dot(oc, rd), cc = dot(oc, oc) - bb.w*bb.w, h = b*b - cc; if (h < 0.0) continue; h = sqrt(h);
+          float t1 = -b - h, t2 = -b + h, tt = t1 > EPS ? t1 : t2; if (tt <= EPS || tt >= tB) continue;
+          tB = tt; kind = 9; nrm = normalize(ro + rd*tt - bb.xyz); }
+      }
+      if (uTwo > 0.5 && uBeadN > 0 && fm0 > 0.0){   // liquid lenses sitting on the mercury (first and last liquid)
+        for (int k = 0; k < 16; k++){ if (k >= uBeadN) break; vec4 bb = uBeads[k];
+          vec3 oc = ro - bb.xyz; float b = dot(oc, rd), cc = dot(oc, oc) - bb.w*bb.w, h = b*b - cc; if (h < 0.0) continue; h = sqrt(h);
+          float t1 = -b - h, t2 = -b + h, tt = t1 > EPS ? t1 : t2; if (tt <= EPS || tt >= tB) continue;
+          tB = tt; kind = 10; nrm = normalize(ro + rd*tt - bb.xyz); }
+      }
+    }
+    if (kind == 0){ col += thr * (med == AIR ? wall(ro, rd) : studio(rd)); done = true; break; }
+    // light along the segment: opalescence (both phases), fog in the vapour, a faint tint in glass and water
+    if (fluid){
+      vec3 tau = med == UP ? uTauU : uTauL;
+      if (uFogOn == 1 && med == UP){ vec3 pm = ro + rd*(0.5*tB); tau += vec3(fogAt(pm.y) * (0.55 + 0.9*noise(pm*vec3(2.2, 0.9, 2.2) + vec3(0.0, uTime*5.0, 0.0)))); }
+      vec3 tr = exp(-tau*tB);
+      col += thr * (1.0 - tr) * (med == UP && uFogOn == 1 ? vec3(0.8) : vec3(0.42, 0.45, 0.5));   // light scattered from the dimmer room
+      thr *= tr;
+    } else if (med == JG || med == CG) thr *= exp(-vec3(0.0035, 0.0011, 0.0026)*tB);
+    else if (med == WAT) thr *= exp(-vec3(0.0009, 0.0002, 0.0001)*tB);
+    vec3 p = ro + rd*tB;
+    if (kind <= 4) nrm = normalize(vec3(p.x, 0.0, p.z));
+    else if (kind == 5) nrm = vec3(0.0, 1.0, 0.0);
+    else if (kind == 6 || kind == 7){ float e = 0.01; vec2 dx = vec2(e, 0.0), dz = vec2(0.0, e);
+      float gx = kind == 6 ? menH(p.xz + dx) - menH(p.xz - dx) : hgH(p.xz + dx) - hgH(p.xz - dx);
+      float gz = kind == 6 ? menH(p.xz + dz) - menH(p.xz - dz) : hgH(p.xz + dz) - hgH(p.xz - dz);
+      nrm = normalize(vec3(-gx/(2.0*e), 1.0, -gz/(2.0*e))); }
+    // the graduation, white enamel on the capillary
+    if (kind == 3){ float ph = atan(p.x, p.z); if (abs(ph) < 0.6){ vec4 sc = texture(uScale, vec2((ph + 0.6)/1.2, (uYTop - p.y)/uScaleMM));
+      if (sc.a > 0.45){ float l = 0.35 + 0.65*max(dot(nrm, normalize(vec3(0.5, 0.4, 0.8))), 0.0); col += thr * vec3(0.93, 0.93, 0.9) * l * 1.1; done = true; break; } } }
+    int m2 = kind == 7 ? HG : mediumAt(p + rd*(2.0*EPS));
+    vec3 nn = dot(rd, nrm) < 0.0 ? nrm : -nrm;
+    if (m2 == HG){   // mercury: a metal mirror
+      float ci = clamp(-dot(rd, nn), 0.0, 1.0); vec3 F0 = vec3(0.76, 0.77, 0.79);
+      thr *= F0 + (1.0 - F0)*pow(1.0 - ci, 5.0); rd = reflect(rd, nn); ro = p + nn*EPS; continue;
+    }
+    if (m2 == med){ ro = p + rd*EPS; continue; }
+    float n1 = idx(med), n2 = idx(m2), ci = clamp(-dot(rd, nn), 0.0, 1.0);
+    vec3 rr = refract(rd, nn, n1/n2);
+    float R0 = (n1 - n2)/(n1 + n2); R0 *= R0; float Fr = R0 + (1.0 - R0)*pow(1.0 - ci, 5.0);
+    if (dot(rr, rr) < 1e-8){ rd = reflect(rd, nn); ro = p + nn*EPS; continue; }   // total internal reflection
+    col += thr * Fr * studio(reflect(rd, nn)) * (med == AIR ? 1.0 : 0.55);
+    thr *= 1.0 - Fr; rd = normalize(rr); ro = p - nn*EPS; med = m2;
+    if (max(thr.r, max(thr.g, thr.b)) < 0.004){ done = true; break; }
+  }
+  if (!done) col += thr * studio(rd) * 0.5;
+  col *= uExpo;
+  vec2 q = gl_FragCoord.xy / uRes; col *= 0.78 + 0.22*pow(16.0*q.x*q.y*(1.0 - q.x)*(1.0 - q.y), 0.25);
+  col = aces(col);
+  col = pow(col, vec3(1.0/2.2));
+  col += (hash(vec3(gl_FragCoord.xy, uTime)) - 0.5) * 0.012;
+  frag = vec4(col, 1.0);
+}`;
+const VS = `#version 300 es
+in vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+
+const GL = { ok: false };
+function initGL() {
+  const cv = document.getElementById('view'), gl = cv.getContext('webgl2', { antialias: false, preserveDrawingBuffer: false });
+  if (!gl) { document.getElementById('stage').insertAdjacentHTML('beforeend', '<div class="nogl">Nabigatzaile honek ez du WebGL2 onartzen; simulazio honek behar du.</div>'); return; }
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+  gl.useProgram(pr);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U_ = {}; const n = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(pr, i), nm = a.name.replace('[0]', ''); U_[nm] = gl.getUniformLocation(pr, a.name); }
+  const tex = (unit, w, ifmt, fmt, type, filt) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt === gl.NEAREST ? gl.NEAREST : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (w) gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, 1, 0, fmt, type, null); return t; };
+  GL.tDrops = tex(0, 128, gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST);
+  GL.tBubs = tex(1, 64, gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST);
+  GL.tFog = tex(2, FOG_N, gl.R32F, gl.RED, gl.FLOAT, gl.NEAREST);
+  GL.tScale = tex(3, 0, 0, 0, 0, gl.LINEAR_MIPMAP_LINEAR);
+  const sc = scaleCanvas(gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sc.cv); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.uniform1i(U_.uDrops, 0); gl.uniform1i(U_.uBubs, 1); gl.uniform1i(U_.uFog, 2); gl.uniform1i(U_.uScale, 3); gl.uniform1f(U_.uScaleMM, sc.mm);
+  Object.assign(GL, { ok: true, gl, cv, U: U_, q: 0.7, dropBuf: new Float32Array(128 * 4), bubBuf: new Float32Array(64 * 4) });
+}
+// graduation: ticks every 0.02 mL, numbers every 0.1 mL (0 at the closed top)
+function scaleCanvas(maxTex) {
+  const mm = 4.15 * MM_PER_ML, H = Math.min(maxTex, 8192, 4096), W = 256, py = H / mm, px = W / (1.2 * G.R2);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  c.clearRect(0, 0, W, H); c.fillStyle = '#fff';
+  for (let k = 0; k <= 207; k++) {
+    const vml = k * 0.02, y = vml * MM_PER_ML * py, major = k % 5 === 0, half = k % 25 === 0;
+    const len = half ? 1.5 : major ? 1.0 : 0.5;   // mm
+    c.fillRect(W * 0.5 - len * px, y - 0.06 * py, len * px, 0.12 * py + 0.6);
+    if (major) {
+      c.save(); c.translate(W * 0.5 + 0.18 * px, y); c.scale(1, py / px);
+      c.font = `600 ${Math.round(0.62 * px)}px "IBM Plex Mono", monospace`; c.textBaseline = 'middle';
+      c.fillText(vml.toFixed(1), 0, 0); c.restore();
+    }
+  }
+  return { cv, mm };
+}
+
+let tickCount = 0, fpsAcc = 0;
+function render(D, g, dt) {
+  if (!GL.ok) return;
+  const gl = GL.gl, cv = GL.cv, U_ = GL.U;
+  // adaptive resolution
+  fpsAcc += dt; tickCount++;
+  if (tickCount >= 30) { const avg = fpsAcc / tickCount; GL.q = clamp(GL.q * (avg > 0.045 ? 0.85 : avg < 0.024 ? 1.07 : 1), 0.3, 1); tickCount = 0; fpsAcc = 0; }
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(64, Math.round(cv.clientWidth * dpr * GL.q)), H = Math.max(64, Math.round(cv.clientHeight * dpr * GL.q));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  gl.viewport(0, 0, W, H);
+  // camera
+  const tgt = [0, CAM.y, 0], ce = Math.cos(CAM.el), pos = [CAM.D * Math.sin(CAM.az) * ce, CAM.y + CAM.D * Math.sin(CAM.el), CAM.D * Math.cos(CAM.az) * ce];
+  const fwd = norm(sub3(tgt, pos)), right = norm(cross(fwd, [0, 1, 0])), up = cross(right, fwd);
+  gl.uniform2f(U_.uRes, W, H); gl.uniform3fv(U_.uCamPos, pos); gl.uniform3fv(U_.uCamFwd, fwd); gl.uniform3fv(U_.uCamRight, right); gl.uniform3fv(U_.uCamUp, up);
+  gl.uniform1f(U_.uFocal, CAM.D / (CAM.H / 2)); gl.uniform1f(U_.uTime, S.t);
+  gl.uniform1f(U_.uR1, G.R1); gl.uniform1f(U_.uR2, G.R2); gl.uniform1f(U_.uR3, G.R3); gl.uniform1f(U_.uR4, G.R4);
+  gl.uniform1f(U_.uYTop, G.YTOP); gl.uniform1f(U_.uYHg, g.yHg); gl.uniform1f(U_.uHgD, HGD);
+  const two = D.b === 'mix'; gl.uniform1f(U_.uTwo, two ? 1 : 0); gl.uniform1f(U_.uYMen, g.yMen);
+  gl.uniform1fv(U_.uMen, MEN.h.map(h => h * g.menS));
+  const bd = new Float32Array(64); g.beads.slice(0, 16).forEach((b, i) => bd.set(b, i * 4)); gl.uniform4fv(U_.uBeads, bd); gl.uniform1i(U_.uBeadN, Math.min(16, g.beads.length));
+  const rp = new Float32Array(24); KIN.rip.forEach((r, i) => rp.set(r, i * 4)); gl.uniform4fv(U_.uRip, rp);
+  gl.uniform1f(U_.uNU, two ? D.nU : nOf(D.v)); gl.uniform1f(U_.uNL, D.nL);
+  gl.uniform3fv(U_.uTauU, two ? D.tauU : turbidity(D.v, D.T)); gl.uniform3fv(U_.uTauL, D.tauL);
+  // drops and bubbles (sorted by height)
+  const ds = KIN.drops.slice().sort((a, b) => a.y - b.y).slice(0, 128); let rmax = 0.05;
+  GL.dropBuf.fill(0); ds.forEach((d, i) => { GL.dropBuf.set([d.th, d.y, d.a, 0], i * 4); rmax = Math.max(rmax, d.a / 0.5736); });
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, GL.tDrops); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 128, 1, gl.RGBA, gl.FLOAT, GL.dropBuf);
+  gl.uniform1i(U_.uDropN, ds.length); gl.uniform1f(U_.uDropRmax, rmax);
+  const bs = KIN.bubs.slice().sort((a, b) => a.y - b.y).slice(0, 64); let bmax = 0.05;
+  GL.bubBuf.fill(0); bs.forEach((b, i) => { GL.bubBuf.set([b.x, b.y, b.z, b.r], i * 4); bmax = Math.max(bmax, b.r); });
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, GL.tBubs); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 64, 1, gl.RGBA, gl.FLOAT, GL.bubBuf);
+  gl.uniform1i(U_.uBubN, bs.length); gl.uniform1f(U_.uBubRmax, bmax);
+  // fog: liquid volume per bin -> extinction 1.5 phi / r_drop (mm^-1)
+  const fogOn = KIN.fogVol() > 1e-4;
+  if (fogOn) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, GL.tFog); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, FOG_N, 1, gl.RED, gl.FLOAT, KIN.fog); }
+  gl.uniform1i(U_.uFogOn, fogOn ? 1 : 0); gl.uniform1f(U_.uFogY0, FOG_Y0); gl.uniform1f(U_.uFogDY, FOG_DY); gl.uniform1f(U_.uFogK, 1.5 / (FOG_DY * AREA * KIN.fogR));
+  gl.uniform1f(U_.uExpo, 0.92); gl.uniform1i(U_.uBg, VIEWBG);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+// ===================== instruments: gauge, overview, HUD =====================
+function initGauge() {
+  let d = '<circle r="50" fill="#16191b"/><circle r="45" fill="#f4f6f7"/>';
+  for (let p = 0; p <= 60; p += 2) { const a = (135 + 270 * p / 60) * Math.PI / 180, mj = p % 10 === 0, r0 = mj ? 34 : 39;
+    d += `<line x1="${(r0 * Math.cos(a)).toFixed(2)}" y1="${(r0 * Math.sin(a)).toFixed(2)}" x2="${(43 * Math.cos(a)).toFixed(2)}" y2="${(43 * Math.sin(a)).toFixed(2)}" stroke="#30363a" stroke-width="${mj ? 1.4 : .6}"/>`;
+    if (mj) d += `<text x="${(26 * Math.cos(a)).toFixed(2)}" y="${(26 * Math.sin(a) + 3).toFixed(2)}" text-anchor="middle" style="font:500 8px var(--mono)" fill="#30363a">${p}</text>`; }
+  const a0 = (135 + 225) * Math.PI / 180, a1 = 405 * Math.PI / 180;
+  d += `<path d="M${43 * Math.cos(a0)} ${43 * Math.sin(a0)} A43 43 0 0 1 ${43 * Math.cos(a1)} ${43 * Math.sin(a1)}" fill="none" stroke="#c0281f" stroke-width="3"/>`;
+  d += '<text y="22" text-anchor="middle" style="font:600 8px var(--sans)" fill="#30363a">bar</text><text id="gTxt" y="33" text-anchor="middle" style="font:500 8.5px var(--mono)" fill="#30363a"></text>';
+  d += '<line id="needle" x1="0" y1="0" x2="0" y2="-37" stroke="#c0281f" stroke-width="2" stroke-linecap="round"/><circle r="4" fill="#30363a"/>';
+  document.getElementById('gauge').innerHTML = d;
+}
+let needle = null;
+function drawGauge(D, dt) {
+  const p = clamp(bar(D.P), -1, 61); needle = needle === null ? p : needle + (p - needle) * (1 - Math.exp(-dt / 0.12));
+  document.getElementById('needle').setAttribute('transform', `rotate(${(135 + 270 * needle / 60 + 90).toFixed(2)})`);
+  document.getElementById('gTxt').textContent = f(bar(D.P), 2);
+}
+function drawOverview(D, g) {
+  const cv = document.getElementById('ov'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  const W = cv.clientWidth, Hh = cv.clientHeight, top = 10, bot = Hh - 8, y0 = G.YTOP, y1 = G.YTOP - 4.15 * MM_PER_ML;
+  const Y = y => top + (y0 - y) / (y0 - y1) * (bot - top), x0 = W * 0.42, cw = 14;
+  c.fillStyle = 'rgba(160,200,215,.10)'; c.fillRect(x0 - 12, top - 4, cw + 24, bot - top + 8);
+  c.fillStyle = 'rgba(255,255,255,.06)'; c.fillRect(x0, top, cw, bot - top);
+  const hg = c.createLinearGradient(x0, 0, x0 + cw, 0); hg.addColorStop(0, '#6b7378'); hg.addColorStop(.4, '#eef1f2'); hg.addColorStop(1, '#596166');
+  c.fillStyle = hg; c.fillRect(x0, Y(g.yHg), cw, bot - Y(g.yHg));
+  if (D.b === 'mix' && g.yMen > g.yHg) { c.fillStyle = 'rgba(150,200,230,.55)'; c.fillRect(x0, Y(g.yMen), cw, Y(g.yHg) - Y(g.yMen)); }
+  if (D.b === 'liq' || D.b === 'liqM') { c.fillStyle = 'rgba(150,200,230,.55)'; c.fillRect(x0, top, cw, Y(g.yHg) - top); }
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1; c.strokeRect(x0 + .5, top + .5, cw - 1, bot - top - 1);
+  c.fillStyle = 'rgba(232,239,235,.8)'; c.font = '9px "IBM Plex Mono", monospace'; c.textAlign = 'right';
+  for (let v = 0; v <= 4; v++) { const y = Y(G.YTOP - v * MM_PER_ML); c.fillRect(x0 - 5, y, 5, 1); c.fillText(String(v), x0 - 7, y + 3); }
+  c.textAlign = 'left'; c.fillText('mL', x0 + cw + 4, top + 6);
+  const ya = Y(CAM.y + CAM.H / 2), yb = Y(CAM.y - CAM.H / 2);
+  c.strokeStyle = '#9fe3c4'; c.lineWidth = 1.5; c.strokeRect(x0 - 9, ya, cw + 18, Math.max(3, yb - ya));
+}
+let hudT = 0;
+function drawHUD(D, g) {
+  const $ = id => document.getElementById(id);
+  const dT = (D.T - 1) * U.Tk, adT = Math.abs(dT);
+  $('hT').textContent = `${f(degC(D.T), adT < 1 ? 3 : 2)} °C`;
+  $('hdT').textContent = adT < 0.1 ? `${dT >= 0 ? '+' : '−'}${f(adT * 1000, 1)} mK` : `${dT >= 0 ? '+' : '−'}${f(adT, 2)} K`;
+  $('hP').textContent = `${f(bar(D.P), 2)} bar`;
+  $('hV').textContent = `${f(mL(D.v), 3)} mL`;
+  $('hPh').textContent = ({ gas: 'gasa', gasM: 'lurrun gainasea', mix: 'gasa + likidoa', liq: 'likidoa', liqM: 'likido gainberotua', sc: 'superkritikoa' })[D.b];
+  $('hX').textContent = D.b === 'sc' ? '—' : f(D.xl, 3);
+  $('hN').textContent = D.b === 'mix' ? `${f(D.nU, 4)} / ${f(D.nL, 4)}` : f(nOf(D.v), 4);
+  $('hS').textContent = D.m && D.b === 'mix' ? `${f(MEN.sig * 1000, 2)} mN/m, ${f(MEN.lc, 2)} mm` : '—';
+  const tau = D.b === 'mix' ? Math.max(D.tauU[1], D.tauL[1]) : turbidity(D.v, D.T)[1];
+  $('hTau').textContent = tau < 1e-4 ? '< 10⁻⁴ mm⁻¹' : `${tau < 0.01 ? tau.toExponential(1) : f(tau, 3)} mm⁻¹`;
+  $('lV').textContent = `${f(mL(S.vT), 3)} mL`;
+  const dTT = uToDT(S.uT); $('lT').textContent = `${f(degC(1 + dTT / U.Tk), Math.abs(dTT) < 1 ? 3 : 1)} °C (${Math.abs(dTT) < 0.1 ? f(dTT * 1000, 1) + ' mK' : f(dTT, 2) + ' K'})`;
+  $('bKnock').disabled = !(D.b === 'gasM' || D.b === 'liqM');
+  $('tFwd').classList.toggle('on', S.play > 0); $('tBack').classList.toggle('on', S.play < 0);
+  $('tFwd').textContent = S.path === 'iso' ? 'Konprimitu ▶' : 'Berotu ▶'; $('tBack').textContent = S.path === 'iso' ? '◀ Hedatu' : '◀ Hoztu';
+  if (document.activeElement !== $('sV')) $('sV').value = mL(S.vT).toFixed(3);
+  if (document.activeElement !== $('sT')) $('sT').value = Math.round(S.uT);
+  if (tau * 2 * G.R1 > 0.15 && !S.critSeen) { S.critSeen = true; fire('crit'); }
+  if (tau * 2 * G.R1 < 0.02) S.critSeen = false;
+}
+
+// ===================== transport and input =====================
+function pause() { S.play = 0; S.vT = S.v; S.uT = S.u; }
+function play(dir) { S.play = dir; document.getElementById('caption').style.opacity = 0; }
+function setMode(m) {
+  S.mode = m; document.getElementById('mEq').setAttribute('aria-pressed', m === 'eq'); document.getElementById('mMeta').setAttribute('aria-pressed', m === 'meta');
+  if (m === 'eq' && (S.branch === 'gasM' || S.branch === 'liqM')) { const w = S.branch; S.branch = 'mix'; fire(w === 'gasM' ? 'knockF' : 'knockM'); }
+}
+function reset(T, v, u) {
+  S.u = S.uT = u; S.T = S.TT = T; S.v = S.vT = v; S.branch = eqBranch(T, v); S.play = 0; S.critSeen = false;
+  KIN.drops = []; KIN.bubs = []; KIN.fog.fill(0); KIN.rip = []; KIN.lastVl = null; KIN.Ql = 0;
+  const D = derive(); updateMeniscus(D); KIN.Vpool = D.Vl; KIN.yMen = geom(D).yMen; CAM.follow = true; document.getElementById('cFollow').checked = true;
+  CAM.y = CAM.yT = camTarget(D, geom(D)); document.getElementById('caption').style.opacity = 0;
+}
+const PRESETS = {
+  iso() { setMode('eq'); S.path = 'iso'; const u = dTtoU((0.9 - 1) * U.Tk); reset(0.9, VMAX, u); },
+  meta() { setMode('meta'); S.path = 'iso'; const u = dTtoU((0.9 - 1) * U.Tk); reset(0.9, VMAX, u); },
+  sc() { setMode('eq'); S.path = 'iso'; const u = dTtoU(50 + 273.15 - U.Tk); reset(uToT(u), VMAX, u); },
+  crit() { setMode('eq'); S.path = 'iso_T'; const u = dTtoU(-2.5); reset(uToT(u), 1.0, u); },
+};
+// dt here is slow-motion time (real time × speed); hand controls stay at real-time pace
+function transport(dt) {
+  const sp = 1;
+  if (S.path === 'iso') {
+    if (S.play) { S.vT = S.play > 0 ? vMin(S.T) : VMAX; }
+    const rate = S.play ? 0.22 * sp * (S.branch === 'mix' ? 0.6 : 1) : 1.5 / S.speed;
+    const vmin = vMin(S.T); S.vT = clamp(S.vT, vmin, VMAX);
+    const v = Math.abs(S.vT - S.v) < rate * dt ? S.vT : S.v + Math.sign(S.vT - S.v) * rate * dt;
+    if (S.play && v === S.vT) S.play = 0;
+    S.u += (S.uT - S.u) * (1 - Math.exp(-dt * Math.max(1, 1 / S.speed) / 1.2)); const T = uToT(S.u);
+    if (v !== S.v || T !== S.T) step(T, clamp(v, vMin(T), VMAX));
+  } else {   // heating or cooling at fixed volume: the slider ramps linearly, the temperature slows down near Tk
+    if (S.play) { S.uT = clamp(S.uT + S.play * 12 * sp * dt, -1000, 1000); if (S.uT >= 160 || S.uT <= -880) S.play = 0; }
+    S.u += (S.uT - S.u) * (1 - Math.exp(-dt / 0.8));
+    const T = uToT(S.u), v = clamp(S.v, vMin(T), VMAX); if (T !== S.T || v !== S.v) step(T, v);
+  }
+}
+// framing follows the process: condensing -> look up into the vapour (drops), evaporating -> down into the liquid (bubbles)
+let camBias = 0.15;
+function camTarget(D, g) {
+  if (D.b === 'mix') {
+    const want = KIN.Ql < -0.5 ? -0.28 : KIN.Ql > 0.5 ? 0.22 : 0.08;
+    camBias += (want - camBias) * 0.02;
+    return Math.max(g.yHg + CAM.H * 0.3, g.yMen + camBias * CAM.H);
+  }
+  return D.b === 'liq' || D.b === 'liqM' ? Math.min(G.YTOP - 6, g.yHg + 7) : g.yHg + 7;
+}
+function bindInput() {
+  const $ = id => document.getElementById(id);
+  $('tFwd').onclick = () => (S.play > 0 ? pause() : play(1));
+  $('tBack').onclick = () => (S.play < 0 ? pause() : play(-1));
+  $('tPause').onclick = pause;
+  $('tStart').onclick = () => PRESETS[S.path === 'iso' ? (S.mode === 'meta' ? 'meta' : 'iso') : 'crit']();
+  $('speed').onchange = e => { S.speed = +e.target.value; };
+  $('tAuto').onchange = e => { S.autoPause = e.target.checked; };
+  $('bKnock').onclick = knock;
+  $('mEq').onclick = () => setMode('eq'); $('mMeta').onclick = () => setMode('meta');
+  $('sV').oninput = e => { S.path = 'iso'; S.play = 0; S.vT = clamp(+e.target.value / ML_PER_V, vMin(S.T), VMAX); };
+  $('sT').oninput = e => { S.play = 0; S.uT = +e.target.value; };
+  $('cFollow').onchange = e => { CAM.follow = e.target.checked; };
+  $('zIn').onclick = () => { CAM.H = clamp(CAM.H / 1.35, 6, 90); }; $('zOut').onclick = () => { CAM.H = clamp(CAM.H * 1.35, 6, 90); };
+  const setBg = b => { VIEWBG = b; $('bgW').setAttribute('aria-pressed', b === 0); $('bgS').setAttribute('aria-pressed', b === 1); };
+  $('bgW').onclick = () => setBg(0); $('bgS').onclick = () => setBg(1);
+  document.querySelectorAll('.chip[data-p]').forEach(b => b.onclick = () => PRESETS[b.dataset.p]());
+  const cv = $('view'); let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY };
+    CAM.az = clamp(CAM.az - dx * 0.004, -0.9, 0.9);
+    if (Math.abs(dy) > 0) { CAM.follow = false; $('cFollow').checked = false; CAM.yT = clamp(CAM.yT + dy * CAM.H / cv.clientHeight, 0, G.YTOP + 10); } });
+  cv.addEventListener('pointerup', () => { drag = null; });
+  cv.addEventListener('dblclick', () => { CAM.follow = true; CAM.az = 0; $('cFollow').checked = true; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); CAM.H = clamp(CAM.H * Math.exp(e.deltaY * 0.0012), 6, 90); }, { passive: false });
+  $('ov').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(), u = (e.clientY - r.top - 10) / (r.height - 18);
+    CAM.follow = false; $('cFollow').checked = false; CAM.yT = G.YTOP - clamp(u, 0, 1) * 4.15 * MM_PER_ML; });
+  document.addEventListener('keydown', e => {
+    if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); S.play ? pause() : play(1); }
+    if (e.key === 'k' || e.key === 'K') knock();
+  });
+}
+
+// ===================== main loop =====================
+let tPrev = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0.001, (now - tPrev) / 1000)); tPrev = now;
+  const dtk = dt * S.speed; S.t += dtk;   // one slowed clock for the process, the drops, bubbles, ripples and fog
+  transport(dtk);
+  const D = derive(); updateMeniscus(D);
+  KIN.step(dtk, D);
+  const g = geom(D); KIN.yMen = g.yMen;
+  if (CAM.follow) CAM.yT = camTarget(D, g);
+  CAM.y += (CAM.yT - CAM.y) * (1 - Math.exp(-dt / 0.5));
+  render(D, g, dt);
+  drawGauge(D, dt); drawOverview(D, g);
+  if ((hudT += dt) > 0.1) { hudT = 0; drawHUD(D, g); }
+  requestAnimationFrame(frame);
+}
+function start() {
+  initGauge(); bindInput();
+  try { initGL(); } catch (err) { console.error(err); document.getElementById('stage').insertAdjacentHTML('beforeend', `<div class="nogl">WebGL errorea: ${String(err.message || err).slice(0, 300)}</div>`); }
+  PRESETS.iso();
+  const h = location.hash.slice(1); if (PRESETS[h]) PRESETS[h]();
+  requestAnimationFrame(t => { tPrev = t; frame(t); });
+}
+start();
+</script>
+
+</body>
+</html>
