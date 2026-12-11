@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Gainazala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#eceee9; --surface:#fafbf8; --surface-2:#f1f3ef; --ink:#17201c; --ink-2:#34403b; --muted:#5b6863; --faint:#8b9792;
+  --line:#d3d9d4; --line-2:#e3e7e3; --accent:#1d5c48; --accent-ink:#fff; --accent-soft:#dcebe4;
+  --gas:#2f6db5; --liq:#2b8a55; --mix:#7a4fb5; --meta:#cf7a10; --unst:#c63b2f; --crit:#b3261e; --sc:#8a8c66; --sol:#7d6b58; --sl:#b38f3c; --sg:#5f86a8;
+  --stage:#f4f5f1; --wall:#dfe4df;
+  --sans:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; --serif:"Crimson Pro",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark;
+  --bg:#0e1412; --surface:#151d1a; --surface-2:#1a2420; --ink:#e3ebe7; --ink-2:#c3cfca; --muted:#9aa8a2; --faint:#6e7c76; --line:#2b3632; --line-2:#222c28;
+  --accent:#62c29b; --accent-ink:#0b1310; --accent-soft:#1d3a30; --gas:#71a6ea; --liq:#5fc68c; --mix:#a98ae2; --meta:#f0a443; --unst:#ef6b5e; --crit:#ff7d70; --sc:#b8b98f; --sol:#b29c84; --sl:#d9b45e; --sg:#86acd0;
+  --stage:#111916; --wall:#1f2a26; } }
+:root[data-theme="dark"]{ color-scheme:dark;
+  --bg:#0e1412; --surface:#151d1a; --surface-2:#1a2420; --ink:#e3ebe7; --ink-2:#c3cfca; --muted:#9aa8a2; --faint:#6e7c76; --line:#2b3632; --line-2:#222c28;
+  --accent:#62c29b; --accent-ink:#0b1310; --accent-soft:#1d3a30; --gas:#71a6ea; --liq:#5fc68c; --mix:#a98ae2; --meta:#f0a443; --unst:#ef6b5e; --crit:#ff7d70; --sc:#b8b98f; --sol:#b29c84; --sl:#d9b45e; --sg:#86acd0;
+  --stage:#111916; --wall:#1f2a26; }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;margin:0}
+.wrap{max-width:1560px;margin:0 auto;padding-inline:16px;padding-block:14px 30px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin-bottom:12px}
+header h1{font:600 clamp(28px,3vw,38px)/1 var(--sans);margin:0}
+header h1 span{color:var(--accent)}
+header p{font:italic 18px var(--serif);color:var(--muted);margin:4px 0 0}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
+.controls{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
+.stage{position:relative;width:100%;aspect-ratio:16/10;max-height:78vh;background:var(--stage);border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none;user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.stage canvas.drag{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font:12px var(--mono);color:var(--muted);transform:translate(-50%,-50%)}
+.lb.ax{font:15px var(--serif);color:var(--ink-2)}
+.lb.wall{font:600 11.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.lb.wall.nu{text-transform:none}
+.lb.cp{font:600 12.5px var(--sans);color:var(--crit)}
+.lb .tx svg{overflow:visible}
+.stagefoot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px}
+.viewbar{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.viewbar input{width:min(300px,34vw);accent-color:var(--accent)}
+.viewbar .vl{font:600 13px var(--sans);color:var(--ink-2);white-space:nowrap}
+.vbtn{white-space:nowrap;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:500 13px var(--sans);padding:4px 8px;border-radius:6px;cursor:pointer}
+.vbtn:hover{border-color:var(--accent)}
+.caption{flex:1 1 320px;font:italic 17px/1.35 var(--serif);color:var(--ink-2)}
+.tip{position:absolute;pointer-events:none;font:12.5px var(--mono);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 8px;box-shadow:0 3px 10px rgba(0,0,0,.15);white-space:nowrap}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.panel h2{font:600 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--ink-2)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:500 14px var(--sans);padding:6px 10px;border-radius:7px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)} .btn.on{box-shadow:0 0 0 2px var(--accent)}
+.btn:focus-visible,.vbtn:focus-visible,input:focus-visible,select:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;color:var(--ink-2);font:500 13.5px var(--sans);padding:6px 9px;cursor:pointer}
+#pathSeg{display:flex;flex-wrap:wrap}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.slider label{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--ink-2);margin-top:6px}
+.slider label b{font:500 13px var(--mono);color:var(--ink);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent);margin:3px 0 0}
+select{font:14px var(--sans);background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 7px}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink-2);margin:3px 0}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px}
+.readout dt{color:var(--muted)} .readout dd{margin:0;text-align:right;font:500 13.5px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font:600 11.5px var(--sans);letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;color:#fff}
+.hdctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+body.mu .pvtonly{display:none}
+.munote{display:none;font:italic 14.5px var(--serif);color:var(--muted)} body.mu .munote{display:block}
+.lsub{display:none} body.full .lsub{display:inline}
+.subnote{display:none;font:italic 14.5px var(--serif);color:var(--meta)} body.full .subnote{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--ink-2);margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+svg.chart{display:block;width:100%}
+.notes{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.note h2{font:600 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;color:var(--ink-2)}
+.note p{font:16px/1.4 var(--serif);margin:0 0 6px}
+.note p.m{color:var(--muted);font-size:15px}
+.kbd{font:12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--muted)}
+mjx-container{font-size:105%}
+@media (max-width:1250px){ .controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+@media (max-width:1100px){ .main{grid-template-columns:minmax(0,1fr)} .controls{grid-template-columns:minmax(0,1fr)} .notes{grid-template-columns:minmax(0,1fr)} .stage{aspect-ratio:4/4} .caption{font-size:15px} }
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <h1>Gaina<span>zala</span></h1>
+    <p>\(P\)–\(v\)–\(T\) gainazala: \(P\)–\(v\) eta \(P\)–\(T\) diagramak objektu bakar batean · 09. gaia</p>
+    <p class="munote">Gibbs-en gainazala: \(\tilde\mu = \mu - \mu_{\text{erref}}(T,P)\). Funtzio leun bera kentzen zaie fase guztiei: ez ditu aldatzen ebakidurak ezta zein fase den baxuena.</p>
+    <p class="subnote">Substantzia osoa: eredu kualitatiboa (solido harmonikoa + van der Waals-en fluidoa, tangente komunaz). Forma zuzena da, zenbakiak ez.</p>
+  </div>
+  <div class="hdctl">
+  <div class="seg" role="group" aria-label="Gainazala" id="sceneSeg"><button data-s="pvt" aria-pressed="true">\(P\)–\(v\)–\(T\) gainazala</button><button data-s="mu" aria-pressed="false">Gibbs: \(\mu(T,P)\)</button></div>
+  <div class="seg" role="group" aria-label="Substantzia" id="subSeg">
+    <button data-m="vdw" aria-pressed="true">van der Waals fluidoa</button><button data-m="normal" aria-pressed="false">Substantzia osoa</button><button data-m="water" aria-pressed="false">Ura bezalakoa</button>
+  </div>
+  </div>
+</header>
+
+<div class="main">
+  <div>
+    <div class="stage" id="stage">
+      <canvas id="c3" aria-label="P–v–T gainazala hiru dimentsiotan"></canvas>
+      <div id="labels"></div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <div class="stagefoot">
+      <div class="viewbar" role="group" aria-label="Proiekzioa">
+        <button class="vbtn" id="vPv">\(P\)–\(v\)</button>
+        <input type="range" id="proj" min="0" max="1000" value="500" aria-label="Proiekzioa: P–v-tik P–T-ra">
+        <button class="vbtn" id="vPT">\(P\)–\(T\)</button>
+        <button class="vbtn" id="v3D">3D</button>
+        <button class="vbtn" id="vTv" title="Goitik begiratuta">\(T\)–\(v\)</button>
+      </div>
+      <div class="caption" id="cap"></div>
+    </div>
+    <div class="controls">
+    <section class="panel">
+      <h2>Bidea</h2>
+      <div class="seg" role="group" aria-label="Bide mota" id="pathSeg">
+        <button data-k="iso" aria-pressed="true">Isoterma</button><button data-k="isobar" aria-pressed="false">Isobara</button><button data-k="isochore" aria-pressed="false">Isokora</button><button data-k="around" aria-pressed="false">Inguratu</button><button data-k="free" aria-pressed="false">Librea</button>
+      </div>
+      <div class="slider" id="constBox">
+        <label for="sConst"><span id="constName">\(T/T_k\)</span><b id="constVal">—</b></label>
+        <input type="range" id="sConst" min="0" max="1000" value="500">
+      </div>
+      <div class="slider">
+        <label for="sPath"><span>Bidean zehar</span><b id="pathVal">—</b></label>
+        <input type="range" id="sPath" min="0" max="1000" value="0">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="bBack">◀</button><button class="btn" id="bPause">❚❚</button><button class="btn primary" id="bFwd">▶</button>
+        <select id="speed" aria-label="Abiadura"><option value="0.25">×0.25</option><option value="0.5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option></select>
+        <button class="btn" id="bClear" title="Arrastoa ezabatu">Arrastoa ✕</button>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Egoera <span class="pill" id="pill" style="background:var(--gas)">gasa</span></h2>
+      <dl class="readout">
+        <dt>\(T/T_k\)</dt><dd id="rT">—</dd>
+        <dt>\(P/P_k\)</dt><dd id="rP">—</dd>
+        <dt>\(v/v_k\)</dt><dd id="rV">—</dd>
+        <dt>palanka</dt><dd id="rX">—</dd>
+        <dt>oreka-kurban \(P\)</dt><dd id="rPs">—</dd>
+      </dl>
+      <div class="legend"><span><i style="background:var(--liq)"></i>likidoa</span><span><i style="background:var(--gas)"></i>gasa</span><span><i style="background:var(--mix)"></i>bi fase</span><span><i style="background:var(--sc)"></i>superkritikoa</span><span class="lsub"><i style="background:var(--sol)"></i>solidoa</span><span class="lsub"><i style="background:var(--sl)"></i>solidoa + likidoa</span><span class="lsub"><i style="background:var(--sg)"></i>solidoa + gasa</span><span><i style="background:var(--meta)"></i>metaegonkorra</span><span><i style="background:var(--unst)"></i>ezegonkorra</span></div>
+    </section>
+    <section class="panel">
+      <h2>Geruzak</h2>
+      <label class="chk pvtonly" for="cGhost"><input type="checkbox" id="cGhost"> <span>van der Waals-en gainazal hipotetikoa (begiztak)</span></label>
+      <label class="chk" for="cWalls"><input type="checkbox" id="cWalls" checked> Itzalak hormetan (proiekzioak)</label>
+      <label class="chk pvtonly" for="cIso"><input type="checkbox" id="cIso" checked> Isotermak gainazalean</label>
+      <label class="chk" for="cDim"><input type="checkbox" id="cDim"> <span><b>Gainazala ilundu</b>: proiekzio-planoak argi ikusteko</span></label>
+      <div class="row pvtonly" style="margin-top:6px"><span style="font-size:13.5px;color:var(--ink-2)">\(v\) ardatza</span>
+        <div class="seg" role="group" aria-label="Bolumen-ardatza" id="axSeg"><button data-a="log" aria-pressed="true">\(\log v\)</button><button data-a="lin" aria-pressed="false">\(v\)</button><button data-a="rho" aria-pressed="false">\(\rho = 1/v\)</button></div>
+      </div>
+    </section>
+    </div>
+  </div>
+
+  <aside class="side">
+    <section class="panel">
+      <h2>Proiekzioak, zehatz</h2>
+      <svg class="chart" id="cPv" aria-label="P–v diagrama"></svg>
+      <svg class="chart" id="cPT" aria-label="P–T diagrama" style="margin-top:6px"></svg>
+      <svg class="chart" id="cTv" aria-label="T–v diagrama" style="margin-top:6px"></svg>
+    </section>
+  </aside>
+</div>
+
+<section class="notes">
+  <div class="note">
+    <h2>Gakoa</h2>
+    <p>Bi faseko gainazala lerro horizontalez osatua dago (zati horizontalak, OKD), guztiak \(v\) ardatzaren paraleloak. Horregatik, \(v\) ardatzean zehar begiratuta, zati horizontal bakoitza puntu bat da, eta guztiek batera oreka-kurba \(P_s(T)\) osatzen dute: \(P\)–\(T\) diagrama gainazalaren proiekzioa da. \(T\) ardatzean zehar begiratuta, \(P\)–\(v\) diagrama.</p>
+    <p class="m">Mugitu proiekzio-graduatzailea, eta ikusi nola zati horizontalak laburtzen diren puntu bihurtu arte (§8, §9, §11).</p>
+  </div>
+  <div class="note">
+    <h2>Eredua</h2>
+    <p>van der Waals-en ekuazio laburtua, \(\tilde P = 8\tilde T/(3\tilde v - 1) - 3/\tilde v^2\), eta azalera berdinen araua isoterma bakoitzean (§6, §10, §12.3). Edozein van der Waals fluidotarako balio du (egoera korrespondenteak). Gainazal egonkorra: begizta bakoitza bere zati horizontalak ordezkatzen du; gainazal hipotetikoa, geruza mamu gisa, begiztekin (laranja metaegonkorra, gorria ezegonkorra).</p>
+  </div>
+  <div class="note">
+    <h2>Erabilera</h2>
+    <p>Arrastatu irudia biratzeko; gurpila: zoom; klik bikoitza: 3D ikuspegira itzuli. Bide «Librea»-n, arrastatu puntua gainazalaren gainean. Pasatu sagua gainazalaren gainetik: puntuaren \(P\), \(v\), \(T\) eta haren itzalak.</p>
+    <p class="m">«Substantzia osoa»: solidoa, urtze- eta sublimazio-eskualdeak eta lerro hirukoitza, \(P\)–\(T\) planoan puntu hirukoitz bihurtzen dena. «Ura bezalakoa»: solidoa likidoa baino arinagoa, urtze-kurbaren malda negatiboa (Clapeyron, §13). «Gibbs: \(\mu(T,P)\)»: fase bakoitzaren potentzial kimikoa; beheko inguratzailea egonkorra da, tolesturak oreka-kurbak dira, eta haren hiru ikuspegiak gaiaren hiru irudi dira: \(\mu(T)\) (§4.3, §5), \(\mu(P)\) begizta (§7) eta \(P\)–\(T\) (§11).</p>
+  </div>
+</section>
+</div>
+
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'none' }, options: { enableMenu: false },
+  startup: { ready() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(() => { window.__texReady = true; if (window.__onTex) window.__onTex(); }); } } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+// Reduced van der Waals fluid: P = 8T/(3v-1) - 3/v^2   (chapter 09, eq. vdw-laburtua)
+// Shared by the page (inlined at build) and by tools/check_vdw.mjs.
+const VDW = (() => {
+  const P = (v, T) => 8 * T / (3 * v - 1) - 3 / (v * v);
+  const dPdv = (v, T) => -24 * T / ((3 * v - 1) ** 2) + 6 / (v ** 3);
+  // f(v) + phi(T), in units of Pk vk:  P = -df/dv
+  const f = (v, T) => -(8 * T / 3) * Math.log(3 * v - 1) - 3 / v;
+  // mu = f + P v  (Gibbs-Duhem integrated along the isotherm), phi(T) dropped
+  const mu = (v, T) => f(v, T) + P(v, T) * v;
+  const bisect = (g, a, b, n = 80) => {
+    let ga = g(a);
+    for (let i = 0; i < n; i++) {
+      const m = 0.5 * (a + b), gm = g(m);
+      if ((gm > 0) === (ga > 0)) { a = m; ga = gm; } else b = m;
+    }
+    return 0.5 * (a + b);
+  };
+  // spinodal: 4 T v^3 = (3v-1)^2 ; M (minimum, liquid side) and F (maximum, gas side)
+  const spinodal = (T) => {
+    if (T >= 1) return null;
+    const h = (v) => 4 * T * v ** 3 - (3 * v - 1) ** 2;
+    const vM = bisect(h, 1 / 3 + 1e-9, 1);
+    const vF = bisect(h, 1, 50);
+    return { vM, vF, PM: P(vM, T), PF: P(vF, T) };
+  };
+  // the three roots of P(v,T) = p in the loop
+  const roots = (p, T, sp) => {
+    const g = (v) => P(v, T) - p;
+    return [bisect(g, 1 / 3 + 1e-12, sp.vM), bisect(g, sp.vM, sp.vF), bisect(g, sp.vF, 400)];
+  };
+  // equal areas: mu(v_l) = mu(v_g) at the same pressure
+  const cache = new Map();
+  const maxwell = (T) => {
+    if (T >= 1) return null;
+    const key = T.toFixed(6);
+    if (cache.has(key)) return cache.get(key);
+    const sp = spinodal(T);
+    const lo = Math.max(sp.PM, 1e-9), hi = sp.PF;
+    const g = (p) => { const r = roots(p, T, sp); return mu(r[0], T) - mu(r[2], T); };
+    const Ps = bisect(g, lo + 1e-12, hi - 1e-12, 90);
+    const r = roots(Ps, T, sp);
+    const out = { T, Ps, vl: r[0], vg: r[2], vK: r[1], ...sp };
+    cache.set(key, out);
+    return out;
+  };
+  // latent heat per mole, in units of R Tk:  l = T ds,  ds = R ln((3vg-1)/(3vl-1))
+  const latent = (T) => { const m = maxwell(T); return m ? T * Math.log((3 * m.vg - 1) / (3 * m.vl - 1)) : 0; };
+  return { P, dPdv, f, mu, spinodal, maxwell, latent, bisect };
+})();
+if (typeof module !== 'undefined') module.exports = VDW;
+
+
+// ===================== model (reduced van der Waals + equal areas) =====================
+const R = { Tmin: 0.85, Tmax: 1.15, Pmax: 1.6, Vlo: 0.42, Vmax: 5.0 };   // replaced by RANGES[mode]
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const f = (x, d) => (Number.isFinite(x) ? x.toFixed(d) : '—');
+const MW = new Map();
+function maxwell(T) {
+  if (T >= 1 - 3e-7) return null;
+  const key = T.toPrecision(10); const hit = MW.get(key); if (hit) return hit;
+  const sp = VDW.spinodal(T), lo = Math.max(sp.PM, 1e-9), hi = sp.PF;
+  const roots = p => { const g = v => VDW.P(v, T) - p; return [VDW.bisect(g, 1 / 3 + 1e-12, sp.vM, 80), VDW.bisect(g, sp.vF, 400, 80)]; };
+  const Ps = VDW.bisect(p => { const r = roots(p); return VDW.mu(r[0], T) - VDW.mu(r[1], T); }, lo + 1e-14, hi - 1e-14, 90);
+  const r = roots(Ps), m = { Ps, vl: r[0], vg: r[1], ...sp };
+  if (MW.size > 6000) MW.clear(); MW.set(key, m); return m;
+}
+// split of an isotherm: liquid | two phases | gas ; above Tk the split is the critical isochore v = vk
+function split(T) { const m = maxwell(T); return m ? { vl: m.vl, vg: m.vg, Ps: m.Ps, m } : { vl: 1, vg: 1, Ps: VDW.P(1, T), m: null }; }
+
+// ---------- the substance: van der Waals fluid only, or a complete substance (solid + fluid) ----------
+// Complete substance (qualitative): Helmholtz energy per phase, the stable state is the lower convex envelope of f(v)
+// at each temperature (common tangents = equal areas, §10). Fluid: van der Waals; solid: stiff harmonic, lower entropy.
+let MODE = 'vdw';
+const TT = 0.70;   // triple-point temperature, fixed by the choice of the solid's energy constant
+const SUB = { normal: { v0: 0.40, B: 30, sig: -4.3, eps: 0 }, water: { v0: 0.56, B: 30, sig: -4.3, eps: 0 } };
+const RANGES = { vdw: { Tmin: 0.85, Tmax: 1.15, Pmax: 1.6, Vlo: 0.42, Vmax: 5.0 }, full: { Tmin: 0.55, Tmax: 1.15, Pmax: 1.6, Vlo: 0.36, Vmax: 30 } };
+const ffl = (v, T) => -(8 * T / 3) * Math.log(3 * v - 1) - 3 / v;
+const fsol = (v, T, q) => q.eps + q.B / (2 * q.v0) * (v - q.v0) ** 2 - q.sig * T;
+const Psol = (v, q) => -q.B * (v - q.v0) / q.v0;
+const FLUID_V = Array.from({ length: 1400 }, (_, i) => 0.3336 * Math.pow(600 / 0.3336, i / 1399));
+(function initSub() {
+  for (const q of Object.values(SUB)) {
+    q.sv = Array.from({ length: 320 }, (_, i) => q.v0 - 0.16 + 0.32 * i / 319);
+    const m = maxwell(TT), vs = q.v0 - m.Ps * q.v0 / q.B, line = ffl(m.vl, TT) - m.Ps * (vs - m.vl);   // solid tangent to the liquid-gas line at TT
+    q.eps = line - q.B / (2 * q.v0) * (vs - q.v0) ** 2 + q.sig * TT;
+  }
+})();
+const HC = new Map();
+function hullRow(T) {
+  const q = SUB[MODE], key = MODE + T.toPrecision(10); let h = HC.get(key); if (h) return h;
+  const hv = [], hf = [], hp = [];
+  const push = (v, fv, ph) => { while (hv.length >= 2) { const n = hv.length; if ((hv[n - 1] - hv[n - 2]) * (fv - hf[n - 2]) - (hf[n - 1] - hf[n - 2]) * (v - hv[n - 2]) <= 0) { hv.pop(); hf.pop(); hp.pop(); } else break; } hv.push(v); hf.push(fv); hp.push(ph); };
+  let i = 0, j = 0; const A = FLUID_V, Bv = q.sv;
+  while (i < A.length || j < Bv.length) { if (j >= Bv.length || (i < A.length && A[i] < Bv[j])) { const v = A[i++]; push(v, ffl(v, T), 0); } else { const v = Bv[j++]; push(v, fsol(v, T, q), 1); } }
+  const lab = (v, ph) => ph ? 's' : (T < 1 ? (v < 1 ? 'l' : 'g') : 'f'), ties = [];
+  for (let k = 1; k < hv.length; k++) { const a = hv[k - 1], b = hv[k];
+    if (hp[k - 1] !== hp[k] || (!hp[k - 1] && b / a > 1.012)) ties.push({ k: lab(a, hp[k - 1]) + lab(b, hp[k]), va: a, vb: b, P: -(hf[k] - hf[k - 1]) / (b - a) }); }
+  for (const t of ties) if (t.k === 'lg') { const m = maxwell(T); if (m) { t.va = m.vl; t.vb = m.vg; t.P = m.Ps; } }   // exact Maxwell values
+  for (const t of ties) if (t.k.includes('s')) refineSolidTie(t, T, q);   // exact common tangent with the solid
+  h = { hv, hp, ties }; if (HC.size > 4000) HC.clear(); HC.set(key, h); return h;
+}
+// solid-fluid tie: P where g_solid = g_fluid on the right fluid branch (the same equality the Maxwell construction solves)
+function fluidRoot(P, T, br) {
+  if (T >= 1) return VDW.bisect(v => VDW.P(v, T) - P, 1 / 3 + 1e-9, 1e4);
+  const sp = VDW.spinodal(T);
+  if (br === 'l') return P > sp.PM ? VDW.bisect(v => VDW.P(v, T) - P, 1 / 3 + 1e-9, sp.vM) : NaN;
+  return P < sp.PF ? VDW.bisect(v => VDW.P(v, T) - P, sp.vF, 1e4) : NaN;
+}
+function refineSolidTie(t, T, q) {
+  const br = t.k[0] === 's' ? t.k[1] : t.k[0];
+  const dg = P => { const vs = q.v0 - P * q.v0 / q.B, vf = fluidRoot(P, T, br); return Number.isFinite(vf) ? (fsol(vs, T, q) + P * vs) - (ffl(vf, T) + P * vf) : NaN; };
+  let a = Math.max(1e-7, t.P * 0.6), b = t.P * 1.4 + 0.02, da = dg(a), db = dg(b);
+  if (!(da * db < 0)) return;
+  for (let k = 0; k < 70; k++) { const m = 0.5 * (a + b), dm = dg(m); if (!Number.isFinite(dm)) return; if (dm * da > 0) { a = m; da = dm; } else b = m; }
+  const P = 0.5 * (a + b), vs = q.v0 - P * q.v0 / q.B, vf = fluidRoot(P, T, br);
+  t.P = P; if (t.k[0] === 's') { t.va = vs; t.vb = vf; } else { t.va = vf; t.vb = vs; }
+}
+function tiesAt(T) { if (MODE === 'vdw') { const s = split(T); return s.m ? [{ k: 'lg', va: s.vl, vb: s.vg, P: s.Ps }] : []; } return hullRow(T).ties; }
+function tieAt(v, T) { for (const t of tiesAt(T)) if (v > t.va && v < t.vb) return t; return null; }
+function onSolid(v, T) {   // the solid region is bounded by the solid ends of its (exact) tie lines
+  if (MODE === 'vdw') return false; const h = hullRow(T); if (!h.hp.includes(1)) return false;
+  let lo = -Infinity, hi = Infinity; for (const t of h.ties) { if (t.k[1] === 's') lo = Math.max(lo, t.vb); if (t.k[0] === 's') hi = Math.min(hi, t.va); }
+  if (lo === -Infinity && hi === Infinity) { const a = h.hv; let k = 0; while (k < a.length - 1 && a[k + 1] <= v) k++; return h.hp[k] === 1; }
+  return v >= lo - 1e-9 && v <= hi + 1e-9;
+}
+function stableP(v, T) { const t = tieAt(v, T); if (t) return t.P; if (onSolid(v, T)) return Psol(v, SUB[MODE]); return VDW.P(v, T); }
+const TIEPH = { lg: 'mix', sl: 'sl', ls: 'sl', sg: 'sg', gs: 'sg' }, LET = { s: 'sol', l: 'liq', g: 'gas', f: 'sc' };
+function phaseOf(v, T) { const t = tieAt(v, T); if (t) return TIEPH[t.k] || 'mix'; if (onSolid(v, T)) return 'sol'; if (T >= 1) return 'sc'; return v < 1 ? 'liq' : 'gas'; }
+const tieEnds = t => [LET[t.k[0]], LET[t.k[1]]];   // phases at va and vb
+function vRowLo(T) { if (stableP(R.Vlo, T) <= R.Pmax) return R.Vlo; return VDW.bisect(v => stableP(v, T) - R.Pmax, R.Vlo, R.Vmax, 50); }
+// stable phase at (T, P): lowest Gibbs energy g = f + P v among the phases
+function gibbsCands(T, P) {
+  const c = [], add = (v, ph) => { if (v > 1 / 3 && Number.isFinite(v)) c.push({ v, ph, g: ffl(v, T) + P * v }); };
+  if (T >= 1) add(VDW.bisect(v => VDW.P(v, T) - P, 1 / 3 + 1e-9, 1e4), 'sc');
+  else { const sp = VDW.spinodal(T); if (P > sp.PM) add(VDW.bisect(v => VDW.P(v, T) - P, 1 / 3 + 1e-9, sp.vM), 'liq'); if (P < sp.PF) add(VDW.bisect(v => VDW.P(v, T) - P, sp.vF, 1e4), 'gas'); }
+  if (MODE !== 'vdw') { const q = SUB[MODE], v = q.v0 - P * q.v0 / q.B; c.push({ v, ph: 'sol', g: fsol(v, T, q) + P * v }); }
+  return c;
+}
+const gibbsMin = (T, P) => gibbsCands(T, P).reduce((a, b) => (b.g < a.g ? b : a));
+const muOther = (T, P, ph) => gibbsCands(T, P).reduce((m, c) => (c.ph !== ph && c.g < m ? c.g : m), Infinity);   // lowest mu of the other phases
+// coexistence data for curves, walls and projections
+let COEX = null;
+function buildCoex() {
+  const C = { lg: { a: [], b: [] }, sl: { a: [], b: [] }, sg: { a: [], b: [] }, pt: { lg: [], sl: [], sg: [] }, tri: null };
+  const norm = { lg: 'lg', sl: 'sl', ls: 'sl', sg: 'sg', gs: 'sg' };
+  for (let T = R.Tmin; T <= R.Tmax + 1e-9; T += 0.002) for (const t of tiesAt(T)) { const k = norm[t.k]; if (!k || t.P > R.Pmax || t.P < 0) continue;
+    C[k].a.push({ v: t.va, P: t.P, T }); C[k].b.push({ v: t.vb, P: t.P, T }); C.pt[k].push({ T, P: t.P }); }
+  if (MODE !== 'vdw') { const m = maxwell(TT), q = SUB[MODE], vs = q.v0 - m.Ps * q.v0 / q.B; C.tri = { T: TT, P: m.Ps, vs, vl: m.vl, vg: m.vg, lo: Math.min(vs, m.vl), hi: m.vg }; }
+  return C;
+}
+function solveV(p, T, side) {
+  if (T >= 1) return VDW.bisect(v => VDW.P(v, T) - p, 1 / 3 + 1e-9, 400);
+  const sp = VDW.spinodal(T);
+  return side === 'liq' ? VDW.bisect(v => VDW.P(v, T) - p, 1 / 3 + 1e-9, sp.vM) : VDW.bisect(v => VDW.P(v, T) - p, sp.vF, 400);
+}
+const logspace = (a, b, n) => Array.from({ length: n }, (_, i) => a * Math.pow(b / a, i / (n - 1)));
+
+// ===================== world coordinates =====================
+// x = volume axis (log v, v or rho), y = P, z = T increasing towards -z  (so P-v, P-T and T-v views all read the usual way)
+const L = { x: 1.3, y: 1.0, z: 1.0 }, GAP = 0.13, YF = -0.07;
+let AX = 'log';
+function U(v) {
+  if (AX === 'lin') return (v - R.Vlo) / (R.Vmax - R.Vlo) * L.x;
+  if (AX === 'rho') return (1 / v - 1 / R.Vmax) / (1 / R.Vlo - 1 / R.Vmax) * L.x;
+  return Math.log(v / R.Vlo) / Math.log(R.Vmax / R.Vlo) * L.x;
+}
+function Uinv(x) {
+  const u = x / L.x;
+  if (AX === 'lin') return R.Vlo + u * (R.Vmax - R.Vlo);
+  if (AX === 'rho') return 1 / (1 / R.Vmax + u * (1 / R.Vlo - 1 / R.Vmax));
+  return R.Vlo * Math.pow(R.Vmax / R.Vlo, u);
+}
+const Y = P => clamp(P, 0, R.Pmax) / R.Pmax * L.y, Yinv = y => y / L.y * R.Pmax;
+const Z = T => (R.Tmax - T) / (R.Tmax - R.Tmin) * L.z, Zinv = z => R.Tmax - z / L.z * (R.Tmax - R.Tmin);
+const W = (v, P, T) => new THREE.Vector3(U(v), Y(P), Z(T));
+const WALL = { pt: -GAP, pv: -GAP, fl: YF };   // P-T wall at x = -GAP, P-v wall at z = -GAP, T-v floor at y = YF
+
+// ===================== LaTeX (MathJax SVG, cached) =====================
+const TEX = { ready: false, cache: new Map() };
+function texHTML(tex) {
+  if (!TEX.ready) return null;
+  let g = TEX.cache.get(tex); if (g !== undefined) return g;
+  try { const node = MathJax.tex2svg(tex, { display: false }), svg = node.querySelector('svg'); g = node.querySelector('[data-mjx-error]') ? null : { html: svg.outerHTML, vb: svg.getAttribute('viewBox').split(/\s+/).map(Number), inner: svg.innerHTML }; } catch (e) { g = null; }
+  TEX.cache.set(tex, g); return g;
+}
+const plain = t => t.replace(/\\(?:text|mathrm)\{([^}]*)\}/g, '$1').replace(/\\rho/g, 'ρ').replace(/\\log/g, 'log').replace(/\\[a-z]+/g, '').replace(/[{}^_]/g, '');
+const mx = tex => { const g = texHTML(tex); return g ? `<span class="tx">${g.html}</span>` : `<i>${plain(tex)}</i>`; };
+function tl(x, y, tex, o = {}) {   // TeX label in an SVG chart, baseline at (x, y)
+  const size = o.size || 12, col = o.color || 'var(--ink-2)', an = o.anchor || 'start', g = texHTML(tex);
+  const X = o.rot ? 0 : x, Yy = o.rot ? 0 : y; let out;
+  if (g) { const k = size / 1000, w = g.vb[2] * k, h = g.vb[3] * k, dx = an === 'middle' ? -w / 2 : an === 'end' ? -w : 0;
+    out = `<svg x="${(X + dx).toFixed(1)}" y="${(Yy + g.vb[1] * k).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="${g.vb.join(' ')}" overflow="visible" style="color:${col}">${g.inner}</svg>`; }
+  else out = `<text x="${X}" y="${Yy}" text-anchor="${an}" style="font:italic ${size}px var(--serif);fill:${col}">${plain(tex)}</text>`;
+  return o.rot ? `<g transform="translate(${x} ${y}) rotate(${o.rot})">${out}</g>` : out;
+}
+
+// ===================== theme colours =====================
+const COL = {};
+function readColors() {
+  const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
+  for (const k of ['sol', 'sl', 'sg', 'gas', 'liq', 'mix', 'meta', 'unst', 'crit', 'sc', 'ink', 'ink-2', 'faint', 'line', 'wall', 'accent', 'stage', 'muted']) COL[k] = new THREE.Color(g('--' + k) || '#888');
+}
+
+// ===================== scene =====================
+const canvas = document.getElementById('c3');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 50);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a80, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.55); scene.add(sun);
+const G = { stable: [], ghost: null, iso: null, statics: new THREE.Group(), walls: new THREE.Group(), dyn: new THREE.Group() };
+scene.add(G.statics, G.walls, G.dyn);
+
+function disposeGroup(g) { while (g.children.length) { const o = g.children.pop(); o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => m.dispose()); }); } }
+function lineObj(pts, color, o = {}) {
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const mat = o.dashed ? new THREE.LineDashedMaterial({ color, dashSize: o.dash || 0.02, gapSize: o.gap || 0.015, transparent: true, opacity: o.opacity ?? 1 })
+                       : new THREE.LineBasicMaterial({ color, transparent: true, opacity: o.opacity ?? 1 });
+  const ln = new THREE.Line(geo, mat); if (o.dashed) ln.computeLineDistances(); return ln;
+}
+function tubeObj(pts, color, r = 0.006, o = {}) {
+  if (pts.length < 2) return new THREE.Group();
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  const geo = new THREE.TubeGeometry(curve, Math.max(16, pts.length * 2), r, 8, false);
+  return new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color, shininess: 50, transparent: !!o.opacity, opacity: o.opacity ?? 1 }));
+}
+function sphereObj(r, color) { return new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), new THREE.MeshPhongMaterial({ color, shininess: 60 })); }
+const unitCyl = new THREE.CylinderGeometry(1, 1, 1, 10, 1, false);
+function segMesh(color) { return new THREE.Mesh(unitCyl, new THREE.MeshPhongMaterial({ color, shininess: 40 })); }
+function setSeg(m, a, b, r) { const d = new THREE.Vector3().subVectors(b, a), len = d.length(); if (len < 1e-6) { m.visible = false; return; }
+  m.visible = true; m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(r, len, r); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); }
+
+// rows of the surface: denser just below Tk; T = 1 exactly is a row
+function rowsT() {
+  const out = [], seg = (a, b, n, pw) => { for (let i = 1; i <= n; i++) out.push(a + (b - a) * (1 - Math.pow(1 - i / n, pw))); };
+  if (MODE === 'vdw') { out.push(R.Tmin); seg(R.Tmin, 1, 64, 1.7); }
+  else { out.push(R.Tmin); seg(R.Tmin, TT, 34, 1.4); seg(TT, 1, 70, 1.7); }
+  for (let i = 1; i <= 26; i++) out.push(1 + (R.Tmax - 1) * i / 26);
+  return out;
+}
+function rowPts(T, kind, n) {
+  const s = split(T), lo = vRowLo(T);
+  const vs = kind === 'liq' ? logspace(lo, Math.max(lo * 1.0001, s.vl), n) : kind === 'gas' ? logspace(s.vg, R.Vmax, n) : logspace(s.vl, Math.max(s.vl * 1.000001, s.vg), n);
+  return vs.map(v => [v, kind === 'mix' ? s.Ps : VDW.P(v, T)]);
+}
+function colorOf(kind, v, T) {
+  if (kind === 'ghost') { const sp = VDW.spinodal(T); return (sp && v > sp.vM && v < sp.vF) ? COL.unst : COL.meta; }
+  if (kind === 'mix') return COL.mix;
+  const base = kind === 'liq' ? COL.liq : COL.gas, w = clamp((T - 0.995) / 0.012, 0, 1);
+  return base.clone().lerp(COL.sc, w);
+}
+function sheet(Ts, kind, n, opacity) {
+  const rows = Ts.length, pos = new Float32Array(rows * n * 3), col = new Float32Array(rows * n * 3), idx = [];
+  Ts.forEach((T, i) => rowPts(T, kind, n).forEach(([v, P], j) => { const k = (i * n + j) * 3, c = colorOf(kind, v, T);
+    pos[k] = U(v); pos[k + 1] = Y(P); pos[k + 2] = Z(T); col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b; }));
+  for (let i = 0; i < rows - 1; i++) for (let j = 0; j < n - 1; j++) { const a = i * n + j, b = a + 1, c = a + n, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const mat = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity, shininess: 25, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, depthWrite: kind !== 'ghost' });
+  const mesh = new THREE.Mesh(geo, mat); mesh.userData.kind = kind; return mesh;
+}
+
+function phaseColor(ph, T) {
+  if (ph === 'liq' || ph === 'gas') return (ph === 'liq' ? COL.liq : COL.gas).clone().lerp(COL.sc, clamp((T - 0.995) / 0.012, 0, 1));
+  return ({ mix: COL.mix, sl: COL.sl, sg: COL.sg, sol: COL.sol, sc: COL.sc })[ph] || COL.sc;
+}
+// complete substance: one sheet over (T, v), each row from P = Pmax to v = Vmax
+function gridSheet(Ts, n) {
+  const rows = Ts.length, pos = new Float32Array(rows * n * 3), col = new Float32Array(rows * n * 3), idx = [];
+  Ts.forEach((T, i) => { const x0 = U(vRowLo(T)), x1 = L.x;
+    for (let j = 0; j < n; j++) { const v = Uinv(x0 + (x1 - x0) * j / (n - 1)), P = stableP(v, T), c = phaseColor(phaseOf(v, T), T), k = (i * n + j) * 3;
+      pos[k] = U(v); pos[k + 1] = Y(P); pos[k + 2] = Z(T); col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b; } });
+  for (let i = 0; i < rows - 1; i++) for (let j = 0; j < n - 1; j++) { const a = i * n + j, b = a + 1, c = a + n, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  return new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.88, shininess: 25, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+}
+function isoPts(T) {
+  const lo = vRowLo(T), x0 = U(lo), vs = [];
+  for (let j = 0; j < 240; j++) vs.push(Uinv(x0 + (L.x - x0) * j / 239));
+  for (const t of tiesAt(T)) for (const v of [t.va, t.vb]) if (v > lo && v < R.Vmax) vs.push(v);
+  return vs.sort((a, b) => a - b).map(v => W(v, stableP(v, T), T));
+}
+function buildStatic() {
+  disposeGroup(G.statics); disposeGroup(G.walls); readColors(); COEX = buildCoex();
+  const Ts = rowsT(), Tsub = Ts.filter(T => T <= 1);
+  if (MODE === 'vdw') G.stable = [sheet(Ts, 'liq', 34, 0.88), sheet(Ts, 'gas', 70, 0.88), sheet(Tsub, 'mix', 26, 0.88)];
+  else G.stable = [gridSheet(Ts, 300)];
+  G.stable.forEach(m => G.statics.add(m));
+  G.ghost = sheet(Tsub.filter(T => T >= (MODE === 'vdw' ? R.Tmin : TT)), 'ghost', 70, 0.42); G.ghost.visible = UI.ghost && MODE === 'vdw'; G.statics.add(G.ghost);
+  // isotherms on the stable surface
+  G.iso = new THREE.Group();
+  const step = MODE === 'vdw' ? 0.025 : 0.05;
+  for (let T = R.Tmin; T <= R.Tmax + 1e-6; T += step) { const Tr = Math.abs(T - 1) < 1e-6 ? 1 : T, crit = Math.abs(Tr - 1) < 1e-6;
+    G.iso.add(lineObj(isoPts(Tr), crit ? COL.crit : COL['ink-2'], { opacity: crit ? 0.95 : 0.5 })); }
+  G.iso.visible = UI.iso; G.statics.add(G.iso);
+  // coexistence boundaries in space, spinodal, critical and triple points
+  const crit = W(1, 1, 1), C = COEX, cw = q => W(q.v, q.P, q.T);
+  const bin = C.lg.a.map(cw).concat([crit]).concat(C.lg.b.slice().reverse().map(cw));
+  G.statics.add(tubeObj(bin, COL.mix, 0.0055));
+  for (const k of ['sl', 'sg']) for (const side of ['a', 'b']) if (C[k][side].length > 1) G.statics.add(tubeObj(C[k][side].map(cw), k === 'sl' ? COL.sl : COL.sg, 0.0045));
+  const T0 = MODE === 'vdw' ? R.Tmin : TT, sub = Ts.filter(T => T < 1 && T >= T0);
+  const spn = sub.map(T => { const q = VDW.spinodal(T); return W(q.vM, Math.max(q.PM, 0), T); }).concat([crit]).concat(sub.slice().reverse().map(T => { const q = VDW.spinodal(T); return W(q.vF, q.PF, T); }));
+  G.statics.add(lineObj(spn, COL.unst, { dashed: true, opacity: 0.8 }));
+  const cp = sphereObj(0.016, COL.crit); cp.position.copy(crit); G.statics.add(cp);
+  let triL = null;
+  if (C.tri) { triL = [W(C.tri.lo, C.tri.P, TT), W(C.tri.hi, C.tri.P, TT)]; G.statics.add(tubeObj(triL, COL.crit, 0.0075));
+    for (const v of [C.tri.vs, C.tri.vl, C.tri.vg]) { const m = sphereObj(0.011, COL.crit); m.position.copy(W(v, C.tri.P, TT)); G.statics.add(m); } }
+  const bx = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(L.x, L.y, L.z)), new THREE.LineBasicMaterial({ color: COL.line }));
+  bx.position.set(L.x / 2, L.y / 2, L.z / 2); G.statics.add(bx);
+  buildWalls(bin, spn, triL);
+}
+// shadows of a world polyline on the three walls
+const toPT = p => new THREE.Vector3(WALL.pt + 0.001, p.y, p.z), toPv = p => new THREE.Vector3(p.x, p.y, WALL.pv + 0.001), toFl = p => new THREE.Vector3(p.x, WALL.fl + 0.001, p.z);
+function buildWalls(bin, spn, triL) {
+  const wmat = new THREE.MeshBasicMaterial({ color: COL.wall, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+  const plane = (w, h, pos, rot) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wmat.clone()); m.position.copy(pos); m.rotation.set(...rot); m.renderOrder = -1; return m; };
+  const H = L.y - YF;
+  G.walls.add(plane(L.z, H, new THREE.Vector3(WALL.pt, YF + H / 2, L.z / 2), [0, Math.PI / 2, 0]));
+  G.walls.add(plane(L.x, H, new THREE.Vector3(L.x / 2, YF + H / 2, WALL.pv), [0, 0, 0]));
+  G.walls.add(plane(L.x, L.z, new THREE.Vector3(L.x / 2, WALL.fl, L.z / 2), [-Math.PI / 2, 0, 0]));
+  const gp = [];
+  for (let P = 0; P <= R.Pmax + 1e-9; P += 0.2) gp.push(new THREE.Vector3(WALL.pt, Y(P), 0), new THREE.Vector3(WALL.pt, Y(P), L.z), new THREE.Vector3(0, Y(P), WALL.pv), new THREE.Vector3(L.x, Y(P), WALL.pv));
+  for (const T of tTicks()) gp.push(new THREE.Vector3(WALL.pt, YF, Z(T)), new THREE.Vector3(WALL.pt, L.y, Z(T)), new THREE.Vector3(0, WALL.fl, Z(T)), new THREE.Vector3(L.x, WALL.fl, Z(T)));
+  for (const v of vTicks()) gp.push(new THREE.Vector3(U(v), YF, WALL.pv), new THREE.Vector3(U(v), L.y, WALL.pv), new THREE.Vector3(U(v), WALL.fl, 0), new THREE.Vector3(U(v), WALL.fl, L.z));
+  G.walls.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gp), new THREE.LineBasicMaterial({ color: COL.line, transparent: true, opacity: 0.8 })));
+  // P-T wall: coexistence curves (every tie line is a point there), triple and critical points
+  const crit = W(1, 1, 1), C = COEX, ptw = q => toPT(W(1, q.P, q.T));
+  G.walls.add(tubeObj(C.pt.lg.map(ptw).concat([toPT(crit)]), COL.mix, 0.005));
+  if (C.pt.sl.length > 1) G.walls.add(tubeObj(C.pt.sl.map(ptw), COL.sl, 0.005));
+  if (C.pt.sg.length > 1) G.walls.add(tubeObj(C.pt.sg.map(ptw), COL.sg, 0.005));
+  G.walls.add(lineObj(spn.map(toPT), COL.unst, { dashed: true, opacity: 0.6 }));
+  const cpt = sphereObj(0.012, COL.crit); cpt.position.copy(toPT(crit)); G.walls.add(cpt);
+  if (C.tri) { const tp = sphereObj(0.014, COL.crit); tp.position.copy(toPT(W(1, C.tri.P, TT))); G.walls.add(tp); }
+  // P-v wall and T-v floor: the boundaries of every two-phase region, the triple line, the isotherms
+  const cw = q => W(q.v, q.P, q.T);
+  const bounds = [[bin, COL.mix]];
+  for (const k of ['sl', 'sg']) for (const side of ['a', 'b']) if (C[k][side].length > 1) bounds.push([C[k][side].map(cw), k === 'sl' ? COL.sl : COL.sg]);
+  for (const [pts, c] of bounds) { G.walls.add(lineObj(pts.map(toPv), c, { opacity: 0.9 })); G.walls.add(lineObj(pts.map(toFl), c, { opacity: 0.9 })); }
+  if (triL) { G.walls.add(lineObj(triL.map(toPv), COL.crit, { opacity: 0.95 })); G.walls.add(lineObj(triL.map(toFl), COL.crit, { opacity: 0.95 })); }
+  G.walls.add(lineObj(spn.map(toPv), COL.unst, { dashed: true, opacity: 0.55 }));
+  G.walls.add(lineObj(spn.map(toFl), COL.unst, { dashed: true, opacity: 0.55 }));
+  G.iso.children.forEach(ln => { const pts = []; const a = ln.geometry.attributes.position; for (let i = 0; i < a.count; i++) pts.push(toPv(new THREE.Vector3(a.getX(i), a.getY(i), a.getZ(i)))); G.walls.add(lineObj(pts, COL.faint, { opacity: 0.55 })); });
+  G.walls.visible = UI.walls;
+}
+function tTicks() { const out = [], st = MODE === 'vdw' ? 0.05 : 0.1; for (let T = Math.ceil(R.Tmin / st - 1e-9) * st; T <= R.Tmax + 1e-9; T += st) out.push(+T.toFixed(2)); return out; }
+function vLab(v) { const x = AX === 'rho' ? 1 / v : v; return String(+x.toFixed(2)); }
+function vTicks() { const full = MODE !== 'vdw'; return (AX === 'lin' ? (full ? [5, 10, 15, 20, 25, 30] : [1, 2, 3, 4, 5]) : AX === 'rho' ? [0.4, 0.5, 0.625, 0.8333, 1, 1.25, 1.6667, 2.5].map(x => x) : (full ? [0.4, 0.5, 0.7, 1, 2, 5, 10, 20] : [0.5, 0.7, 1, 1.5, 2, 3, 5])).filter(v => v >= R.Vlo && v <= R.Vmax); }
+
+// ===================== dynamic objects: state, trail, tie line, path =====================
+const D = {};
+function buildDynamic() {
+  disposeGroup(G.dyn);
+  D.pt = sphereObj(0.02, COL.accent); G.dyn.add(D.pt);
+  D.sh = [0, 1, 2].map(() => { const m = sphereObj(0.011, COL.accent); G.dyn.add(m); return m; });
+  D.drop = [0, 1, 2].map(() => { const l = lineObj([new THREE.Vector3(), new THREE.Vector3(0, 0.001, 0)], COL.accent, { opacity: 0.55 }); l.frustumCulled = false; G.dyn.add(l); return l; });
+  D.tie = segMesh(COL.mix); D.armL = segMesh(COL.liq); D.armG = segMesh(COL.gas); G.dyn.add(D.tie, D.armL, D.armG);
+  D.pulse = new THREE.Mesh(new THREE.RingGeometry(0.018, 0.026, 32), new THREE.MeshBasicMaterial({ color: COL.mix, side: THREE.DoubleSide, transparent: true }));
+  D.pulse.rotation.y = Math.PI / 2; G.dyn.add(D.pulse);
+  D.trail = mkDynLine(COL.accent, 1); D.trailSh = [0, 1, 2].map(() => mkDynLine(COL.accent, 0.75));
+  D.hover = [0, 1, 2, 3].map(i => { const m = sphereObj(i ? 0.008 : 0.011, COL.ink); m.visible = false; G.dyn.add(m); return m; });
+  D.path = null; D.pathSh = [];
+  buildPathObjects();
+}
+function mkDynLine(color, opacity) {
+  const N = 4000, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); geo.setDrawRange(0, 0);
+  const ln = new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity })); ln.frustumCulled = false; G.dyn.add(ln); return ln;
+}
+function setDynLine(ln, pts) { const a = ln.geometry.attributes.position; const n = Math.min(pts.length, a.count); for (let i = 0; i < n; i++) a.setXYZ(i, pts[i].x, pts[i].y, pts[i].z); a.needsUpdate = true; ln.geometry.setDrawRange(0, n); }
+
+// ===================== paths =====================
+const S = { kind: 'iso', T: 0.90, P: 0.70, v: 1.0, s: 0, sT: 0, play: 0, speed: 1, pts: [], state: { v: 4, T: 0.9 }, trail: [], t: 0 };
+const UI = { ghost: false, walls: true, iso: true, dim: false };
+function computePath() {
+  const N = 420, out = [];
+  if (S.kind === 'iso') {
+    const T = S.T, x0 = U(R.Vmax), x1 = U(vRowLo(T));
+    for (let i = 0; i < N; i++) { const v = Uinv(x0 + (x1 - x0) * i / (N - 1)); out.push({ v, T }); }
+  } else if (S.kind === 'isobar') {   // heating at constant P: the stable phase is the one of lowest g; at a switch the path crosses the tie line at constant T
+    const P = S.P, n = 500, inR = v => v >= R.Vlo && v <= R.Vmax; let prev = null, prevT = 0;
+    for (let i = 0; i < n; i++) { const T = R.Tmin + (R.Tmax - R.Tmin) * i / (n - 1), g = gibbsMin(T, P);
+      if (prev && prev.ph !== g.ph && !(g.ph === 'sc' && (prev.ph === 'liq' || prev.ph === 'gas'))) {
+        let a = prevT, b = T; for (let k = 0; k < 40; k++) { const m = 0.5 * (a + b); if (gibbsMin(m, P).ph === prev.ph) a = m; else b = m; }
+        const va = gibbsMin(a, P).v, vb = gibbsMin(b, P).v, Tc = 0.5 * (a + b);
+        for (let k = 0; k <= 40; k++) { const v = Uinv(U(clamp(va, R.Vlo, R.Vmax)) + (U(clamp(vb, R.Vlo, R.Vmax)) - U(clamp(va, R.Vlo, R.Vmax))) * k / 40); out.push({ v, T: Tc }); }
+      }
+      if (inR(g.v)) out.push({ v: g.v, T }); prev = g; prevT = T; }
+  } else if (S.kind === 'isochore') {
+    for (let i = 0; i < N; i++) { const T = R.Tmin + (R.Tmax - R.Tmin) * i / (N - 1); if (stableP(S.v, T) <= R.Pmax) out.push({ v: S.v, T }); }
+  } else if (S.kind === 'around') {
+    const C = [[0.95, 1.25], [1.08, 1.25], [1.08, 0.62], [0.95, 0.62]];
+    for (let k = 0; k < 3; k++) for (let i = 0; i < N / 3; i++) { const u = i / (N / 3), T = C[k][0] + (C[k + 1][0] - C[k][0]) * u, P = C[k][1] + (C[k + 1][1] - C[k][1]) * u;
+      out.push({ v: solveV(P, T, k === 0 ? 'liq' : 'gas'), T }); }
+  }
+  S.pts = out;
+}
+function buildPathObjects() {
+  if (D.path) { G.dyn.remove(D.path); D.path.geometry && D.path.geometry.dispose(); }
+  D.pathSh.forEach(l => { G.dyn.remove(l); l.geometry.dispose(); });
+  D.pathSh = [];
+  if (S.kind === 'free' || S.pts.length < 2) { D.path = null; return; }
+  const W3 = S.pts.map(p => W(p.v, stableP(p.v, p.T), p.T));
+  // light resampling so the tube follows straight tie lines faithfully
+  D.path = tubeObj(W3.filter((_, i) => i % 3 === 0 || i === W3.length - 1), COL.accent, 0.0045, { opacity: 0.9 }); G.dyn.add(D.path);
+  D.pathSh = [toPT, toPv, toFl].map(fn => { const l = lineObj(W3.map(fn), COL.accent, { opacity: 0.85 }); G.dyn.add(l); return l; });
+}
+function stateFromS() { if (S.kind === 'free' || !S.pts.length) return; const x = S.s * (S.pts.length - 1), i = Math.floor(x), k = Math.min(i + 1, S.pts.length - 1), u = x - i;
+  const a = S.pts[i], b = S.pts[k]; S.state = { v: Math.exp(Math.log(a.v) * (1 - u) + Math.log(b.v) * u), T: a.T + (b.T - a.T) * u }; }
+
+// ===================== camera =====================
+const CAM = { az: 0.72, el: 0.42, zoom: 1, tw: null };
+function viewFromSlider(s) { return { az: s * Math.PI / 2, el: 0.5 * Math.sin(Math.PI * s) }; }
+function camUpdate() {
+  if (CAM.tw) { const t = Math.min(1, (performance.now() - CAM.tw.t0) / 750), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    CAM.az = CAM.tw.a0 + (CAM.tw.a1 - CAM.tw.a0) * e; CAM.el = CAM.tw.e0 + (CAM.tw.e1 - CAM.tw.e0) * e; if (t >= 1) CAM.tw = null; }
+  const mu = SCENE === 'mu', y0b = mu ? -GAP : YF, y1b = mu ? MYMAX : L.y;
+  const a = CAM.az, e = CAM.el, tgt = new THREE.Vector3(L.x / 2 - GAP / 2, (y1b + y0b) / 2, L.z / 2 - GAP / 2);
+  const dir = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+  camera.position.copy(tgt).addScaledVector(dir, 8);
+  camera.up.set(-Math.sin(a) * Math.sin(e), Math.cos(e), -Math.cos(a) * Math.sin(e));
+  camera.lookAt(tgt);
+  sun.position.copy(camera.position).add(new THREE.Vector3(2, 4, 1));
+  camera.updateMatrixWorld();
+  // fit the box (with walls) in view
+  const xs = [-GAP, L.x], ys = [y0b, y1b], zs = [-GAP, L.z], inv = camera.matrixWorldInverse; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const x of xs) for (const y of ys) for (const z of zs) { const p = new THREE.Vector3(x, y, z).applyMatrix4(inv); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  const w = canvas.clientWidth, h = canvas.clientHeight, asp = w / h, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 - 0.02;
+  let hw = (x1 - x0) / 2 * 1.16, hh = (y1 - y0) / 2 * 1.22 + 0.05; if (hw / hh > asp) hh = hw / asp; else hw = hh * asp;
+  hw /= CAM.zoom; hh /= CAM.zoom;
+  camera.left = cx - hw; camera.right = cx + hw; camera.top = cy + hh; camera.bottom = cy - hh; camera.updateProjectionMatrix();
+  // surfaces fade in the pure projections so the projected curves stay readable
+  const proj = 1 - Math.min(1, Math.abs(Math.sin(2 * a)) * 3 + Math.abs(Math.sin(e)) * 3);
+  const op = 0.88 - 0.55 * Math.max(0, proj);
+  G.stable.forEach(m => { m.material.opacity = UI.dim ? 0.08 : op; m.material.depthWrite = !UI.dim; });
+  MU.sheets.forEach(m => { m.material.opacity = UI.dim ? 0.08 : Math.min(0.86, op); m.material.depthWrite = !UI.dim; });
+  MU.walls.children.forEach(o => { if (o.material && o.geometry && o.geometry.type === 'PlaneGeometry') o.material.opacity = UI.dim ? 0.92 : 0.55; });
+}
+function tweenTo(az, el) { CAM.tw = { t0: performance.now(), a0: CAM.az, a1: az, e0: CAM.el, e1: el }; }
+
+// ===================== overlay labels =====================
+const LB = { items: [] };
+function buildLabels() {
+  const box = document.getElementById('labels'); box.innerHTML = ''; LB.items = [];
+  const add = (cls, html, p, axis) => { const el = document.createElement('div'); el.className = 'lb ' + cls; el.innerHTML = html; box.appendChild(el); LB.items.push({ el, p, axis }); };
+  if (SCENE === 'mu') {
+    for (const T of tTicks()) add('', T.toFixed(2), new THREE.Vector3(XT(T), -GAP - 0.035, L.z + 0.06), 'x');
+    for (let P = 0.4; P <= R.Pmax + 1e-9; P += 0.4) add('', P.toFixed(1), new THREE.Vector3(L.x + 0.06, -GAP - 0.035, ZP(P)), 'z');
+    add('ax', mx('\\tilde\\mu'), new THREE.Vector3(-0.08, MYMAX + 0.05, L.z + 0.05), 'y');
+    add('ax', mx('T/T_k'), new THREE.Vector3(L.x * 0.5, -GAP - 0.11, L.z + 0.12), 'x');
+    add('ax', mx('P/P_k'), new THREE.Vector3(L.x + 0.15, -GAP - 0.11, L.z * 0.5), 'z');
+    add('wall nu', 'μ–P PROIEKZIOA', new THREE.Vector3(-GAP, MYMAX + 0.05, L.z * 0.5), 'wallX');
+    add('wall nu', 'μ–T PROIEKZIOA', new THREE.Vector3(L.x * 0.5, MYMAX + 0.05, -GAP), 'wallZ');
+    add('cp', 'puntu kritikoa', M3(1, 1, muStable(1, 1)).add(new THREE.Vector3(0, 0.06, 0)), 'cp');
+    if (COEX && COEX.tri) add('cp', 'puntu hirukoitza', M3(TT, COEX.tri.P, muStable(TT, COEX.tri.P)).add(new THREE.Vector3(0, 0.06, 0)), 'cp');
+    return;
+  }
+  for (let P = 0; P <= R.Pmax + 1e-9; P += 0.4) add('', P.toFixed(1), new THREE.Vector3(-0.035, Y(P), L.z + 0.035), 'y');
+  for (const v of vTicks()) add('', vLab(v), new THREE.Vector3(U(v), YF - 0.035, L.z + 0.06), 'x');
+  for (const T of tTicks()) add('', T.toFixed(2), new THREE.Vector3(L.x + 0.06, YF - 0.035, Z(T)), 'z');
+  add('ax', mx('P/P_k'), new THREE.Vector3(-0.1, L.y + 0.07, L.z + 0.05), 'y');
+  add('ax', mx(AX === 'rho' ? '\\rho/\\rho_k' : 'v/v_k'), new THREE.Vector3(L.x * 0.5, YF - 0.11, L.z + 0.12), 'x');
+  add('ax', mx('T/T_k'), new THREE.Vector3(L.x + 0.15, YF - 0.11, L.z * 0.5), 'z');
+  add('wall', 'P–T proiekzioa', new THREE.Vector3(WALL.pt, L.y + 0.05, L.z * 0.5), 'wallX');
+  add('wall', 'P–v proiekzioa', new THREE.Vector3(L.x * 0.5, L.y + 0.05, WALL.pv), 'wallZ');
+  add('cp', 'puntu kritikoa', W(1, 1, 1).add(new THREE.Vector3(0.0, 0.06, 0)), 'cp');
+  if (COEX && COEX.tri) { add('cp', 'lerro hirukoitza', W(COEX.tri.vg, COEX.tri.P, TT).add(new THREE.Vector3(0.02, 0.05, 0)), 'tri3d'); add('cp', 'puntu hirukoitza', toPT(W(1, COEX.tri.P, TT)).add(new THREE.Vector3(0, 0.06, 0)), 'wallX'); }
+}
+function placeLabels() {
+  const w = canvas.clientWidth, h = canvas.clientHeight, v = new THREE.Vector3();
+  const axLen = a => { const p0 = new THREE.Vector3(0, 0, 0), p1 = a === 'y' ? new THREE.Vector3(0, 1, 0) : a === 'x' ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1);
+    p0.project(camera); p1.project(camera); return Math.hypot((p1.x - p0.x) * w / 2, (p1.y - p0.y) * h / 2); };
+  const lens = { x: axLen('x'), y: axLen('y'), z: axLen('z') };
+  const dirX = Math.abs(Math.sin(CAM.az) * Math.cos(CAM.el)), dirZ = Math.abs(Math.cos(CAM.az) * Math.cos(CAM.el));
+  for (const it of LB.items) {
+    v.copy(it.p).project(camera);
+    let show = true;
+    if (it.axis === 'x' || it.axis === 'y' || it.axis === 'z') show = lens[it.axis] > 90;
+    if (it.axis === 'wallX') show = UI.walls && dirX > 0.3; if (it.axis === 'wallZ') show = UI.walls && dirZ > 0.3;
+    if (it.axis === 'tri3d') show = dirX < 0.9;   // along v the triple line is the triple point
+    it.el.style.display = show ? '' : 'none';
+    const up = it.axis === 'cp' && SCENE === 'mu' ? 16 * Math.sin(CAM.el) : 0;   // seen from above, the world lift of the point labels vanishes: lift on screen
+    if (show) it.el.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px, ${((1 - v.y) / 2 * h - up).toFixed(1)}px) translate(-50%,-50%)`;
+  }
+}
+
+// ===================== 2D charts (exact projections) =====================
+function chart(id, xa, xb, ya, yb, xl, yl, xt, yt) {
+  const svg = document.getElementById(id), w = Math.max(260, Math.round(svg.getBoundingClientRect().width || 340)), h = Math.round(w * 0.62);
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.style.height = h + 'px';
+  const m = { l: 40, r: 10, t: 10, b: 34 }, X = x => m.l + (x - xa) / (xb - xa) * (w - m.l - m.r), Yy = y => h - m.b - (y - ya) / (yb - ya) * (h - m.t - m.b);
+  let s = `<defs><clipPath id="${id}c"><rect x="${m.l}" y="${m.t}" width="${w - m.l - m.r}" height="${h - m.t - m.b}"/></clipPath></defs>`;
+  for (const t of yt) s += `<line x1="${m.l}" x2="${w - m.r}" y1="${Yy(t)}" y2="${Yy(t)}" stroke="var(--line-2)"/>` + tl(m.l - 5, Yy(t) + 4, String(t), { size: 11, anchor: 'end', color: 'var(--muted)' });
+  for (const [t, lab] of xt) s += `<line y1="${m.t}" y2="${h - m.b}" x1="${X(t)}" x2="${X(t)}" stroke="var(--line-2)"/>` + tl(X(t), h - m.b + 15, lab, { size: 11, anchor: 'middle', color: 'var(--muted)' });
+  s += `<line x1="${m.l}" x2="${w - m.r}" y1="${h - m.b}" y2="${h - m.b}" stroke="var(--faint)"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${h - m.b}" stroke="var(--faint)"/>`;
+  s += tl(w - m.r, h - 3, xl, { size: 13, anchor: 'end' }) + tl(13, m.t + 2, yl, { size: 13, anchor: 'end', rot: -90 });
+  return { svg, w, h, m, X, Y: Yy, head: s, id };
+}
+const path2 = (c, pts) => { let d = ''; pts.forEach(([x, y], i) => { d += (i ? 'L' : 'M') + c.X(x).toFixed(1) + ' ' + c.Y(y).toFixed(1); }); return d; };
+const C2 = {};
+function build2D() {
+  if (SCENE === 'mu') { if (MU.coef) build2Dmu(); return; }
+  const xt = vTicks().map(v => [U(v), vLab(v)]), C = COEX, tt = tTicks();
+  const c1 = chart('cPv', 0, L.x, 0, R.Pmax, AX === 'rho' ? '\\rho/\\rho_k' : 'v/v_k', 'P/P_k', xt, [0, 0.4, 0.8, 1.2, 1.6]);
+  let s = c1.head + `<g clip-path="url(#cPvc)">`;
+  for (const T of tt) { const pts = isoPts(Math.abs(T - 1) < 1e-6 ? 1 : T).map(p => [p.x, Yinv(p.y)]);
+    s += `<path d="${path2(c1, pts)}" fill="none" stroke="${Math.abs(T - 1) < 1e-6 ? 'var(--crit)' : 'var(--faint)'}" stroke-width="1"/>`; }
+  const lgPv = C.lg.a.map(q => [U(q.v), q.P]).concat([[U(1), 1]]).concat(C.lg.b.slice().reverse().map(q => [U(q.v), q.P]));
+  s += `<path d="${path2(c1, lgPv)}" fill="none" stroke="var(--mix)" stroke-width="1.6"/>`;
+  for (const k of ['sl', 'sg']) for (const side of ['a', 'b']) if (C[k][side].length > 1) s += `<path d="${path2(c1, C[k][side].map(q => [U(q.v), q.P]))}" fill="none" stroke="var(--${k})" stroke-width="1.6"/>`;
+  if (C.tri) s += `<line x1="${c1.X(U(C.tri.lo))}" x2="${c1.X(U(C.tri.hi))}" y1="${c1.Y(C.tri.P)}" y2="${c1.Y(C.tri.P)}" stroke="var(--crit)" stroke-width="2"/>`;
+  s += `</g><g id="cPvDyn" clip-path="url(#cPvc)"></g>`; c1.svg.innerHTML = s; C2.pv = c1;
+
+  const c2 = chart('cPT', R.Tmin, R.Tmax, 0, R.Pmax, 'T/T_k', 'P/P_k', tt.map(t => [t, t.toFixed(2)]), [0, 0.4, 0.8, 1.2, 1.6]);
+  s = c2.head + `<g clip-path="url(#cPTc)"><path d="${path2(c2, C.pt.lg.map(q => [q.T, q.P]).concat([[1, 1]]))}" fill="none" stroke="var(--mix)" stroke-width="2"/>`;
+  for (const k of ['sl', 'sg']) if (C.pt[k].length > 1) s += `<path d="${path2(c2, C.pt[k].map(q => [q.T, q.P]))}" fill="none" stroke="var(--${k})" stroke-width="2"/>`;
+  const T0 = MODE === 'vdw' ? R.Tmin : TT, sub = []; for (let T = T0; T < 1; T += 0.004) sub.push(T);
+  s += `<path d="${path2(c2, sub.map(T => [T, VDW.spinodal(T).PF]).concat([[1, 1]]))}" fill="none" stroke="var(--unst)" stroke-dasharray="3 3"/><path d="${path2(c2, sub.filter(T => VDW.spinodal(T).PM > 0).map(T => [T, VDW.spinodal(T).PM]).concat([[1, 1]]))}" fill="none" stroke="var(--unst)" stroke-dasharray="3 3"/>`;
+  s += `<circle cx="${c2.X(1)}" cy="${c2.Y(1)}" r="4" fill="var(--crit)"/>`;
+  if (C.tri) s += `<circle cx="${c2.X(TT)}" cy="${c2.Y(C.tri.P)}" r="4.5" fill="var(--surface)" stroke="var(--crit)" stroke-width="2"/>`;
+  s += `</g><g id="cPTDyn" clip-path="url(#cPTc)"></g>`; c2.svg.innerHTML = s; C2.pt = c2;
+
+  const c3 = chart('cTv', 0, L.x, R.Tmin, R.Tmax, AX === 'rho' ? '\\rho/\\rho_k' : 'v/v_k', 'T/T_k', xt, tt);
+  const reg = (k, closeCrit) => { const a = C[k].a.map(q => [U(q.v), q.T]), b = C[k].b.slice().reverse().map(q => [U(q.v), q.T]); return a.concat(closeCrit ? [[U(1), 1]] : []).concat(b); };
+  s = c3.head + `<g clip-path="url(#cTvc)">`;
+  for (const [k, cc] of [['lg', true], ['sl', false], ['sg', false]]) if (C[k].a.length > 1) { const pts = reg(k, cc), colv = k === 'lg' ? 'var(--mix)' : `var(--${k})`;
+    s += `<path d="${path2(c3, pts)}Z" fill="${colv}" opacity=".16"/><path d="${path2(c3, pts)}" fill="none" stroke="${colv}" stroke-width="1.8"/>`; }
+  if (C.tri) s += `<line x1="${c3.X(U(C.tri.lo))}" x2="${c3.X(U(C.tri.hi))}" y1="${c3.Y(TT)}" y2="${c3.Y(TT)}" stroke="var(--crit)" stroke-width="2"/>`;
+  s += `<line x1="${c3.X(0)}" x2="${c3.X(L.x)}" y1="${c3.Y(1)}" y2="${c3.Y(1)}" stroke="var(--crit)" stroke-dasharray="2 4" opacity=".6"/><circle cx="${c3.X(U(1))}" cy="${c3.Y(1)}" r="4" fill="var(--crit)"/>`;
+  s += `</g><g id="cTvDyn" clip-path="url(#cTvc)"></g>`; c3.svg.innerHTML = s; C2.tv = c3;
+}
+function draw2D(st) {
+  const c1 = C2.pv, c2 = C2.pt, c3 = C2.tv; if (!c1) return;
+  const P = stableP(st.v, st.T), col = phaseCol(phaseOf(st.v, st.T)), t = tieAt(st.v, st.T);
+  const line = (c, pts) => pts.length > 1 ? `<path d="${path2(c, pts)}" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".55"/>` : '';
+  const trail = (c, pts) => pts.length > 1 ? `<path d="${path2(c, pts)}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>` : '';
+  const pp = S.kind !== 'free' ? S.pts : [];
+  let s1 = line(c1, pp.map(q => [U(q.v), stableP(q.v, q.T)])) + trail(c1, S.trail.map(q => [U(q.v), q.P]));
+  let s2 = line(c2, pp.map(q => [q.T, stableP(q.v, q.T)])) + trail(c2, S.trail.map(q => [q.T, q.P]));
+  let s3 = line(c3, pp.map(q => [U(q.v), q.T])) + trail(c3, S.trail.map(q => [U(q.v), q.T]));
+  if (t) { const [pa, pb] = tieEnds(t), xs1 = c1.X(U(st.v)), xs3 = c3.X(U(st.v));   // each phase's fraction is the opposite arm
+    const arms = (c, xs, y) => `<line x1="${c.X(U(t.va))}" x2="${xs}" y1="${y}" y2="${y}" stroke="${phaseCol(pb)}" stroke-width="3"/><line x1="${xs}" x2="${c.X(U(t.vb))}" y1="${y}" y2="${y}" stroke="${phaseCol(pa)}" stroke-width="3"/>`;
+    s1 += arms(c1, xs1, c1.Y(t.P)); s3 += arms(c3, xs3, c3.Y(st.T));
+    s2 += `<circle cx="${c2.X(st.T)}" cy="${c2.Y(t.P)}" r="${7 + 2 * Math.sin(S.t * 5)}" fill="none" stroke="${phaseCol(TIEPH[t.k])}" stroke-width="1.5"/>`; }
+  const dot = (c, x, y) => `<circle cx="${c.X(x)}" cy="${c.Y(y)}" r="5" fill="${col}" stroke="var(--surface)" stroke-width="1.5"/>`;
+  s1 += dot(c1, U(st.v), P); s2 += dot(c2, st.T, P); s3 += dot(c3, U(st.v), st.T);
+  document.getElementById('cPvDyn').innerHTML = s1; document.getElementById('cPTDyn').innerHTML = s2; document.getElementById('cTvDyn').innerHTML = s3;
+}
+const phaseCol = ph => ({ liq: 'var(--liq)', gas: 'var(--gas)', mix: 'var(--mix)', sc: 'var(--sc)', sol: 'var(--sol)', sl: 'var(--sl)', sg: 'var(--sg)' })[ph] || 'var(--sc)';
+
+// ===================== per-frame update =====================
+const PHN = { liq: 'likidoa', gas: 'gasa', mix: 'gasa + likidoa', sc: 'superkritikoa', sol: 'solidoa', sl: 'solidoa + likidoa', sg: 'solidoa + gasa' };
+function updateState() {
+  const st = S.state, P = stableP(st.v, st.T), ph = phaseOf(st.v, st.T), p = W(st.v, P, st.T);
+  D.pt.position.copy(p); D.pt.material.color.copy(phaseColor(ph, st.T));
+  const shp = [toPT(p), toPv(p), toFl(p)];
+  D.sh.forEach((m, i) => { m.position.copy(shp[i]); m.visible = UI.walls; m.material.color.copy(D.pt.material.color); });
+  D.drop.forEach((l, i) => { const a = l.geometry.attributes.position; a.setXYZ(0, p.x, p.y, p.z); a.setXYZ(1, shp[i].x, shp[i].y, shp[i].z); a.needsUpdate = true; l.visible = UI.walls; });
+  const tie = tieAt(st.v, st.T);
+  if (tie) {
+    const a = W(tie.va, tie.P, st.T), b = W(tie.vb, tie.P, st.T), [pa, pb] = tieEnds(tie);
+    D.tie.material.color.copy(phaseColor(ph, st.T)); D.armL.material.color.copy(phaseColor(pa, st.T)); D.armG.material.color.copy(phaseColor(pb, st.T)); D.pulse.material.color.copy(phaseColor(ph, st.T));
+    setSeg(D.tie, a, b, 0.0055); setSeg(D.armG, a, p, 0.0085); setSeg(D.armL, p, b, 0.0085);   // each phase's fraction is the opposite arm
+    D.pulse.visible = UI.walls; D.pulse.position.copy(toPT(a)).add(new THREE.Vector3(0.002, 0, 0)); const k = 1 + 0.35 * Math.sin(S.t * 5); D.pulse.scale.set(k, k, k);
+  } else { D.tie.visible = D.armL.visible = D.armG.visible = false; D.pulse.visible = false; }
+  // trail
+  const last = S.trail[S.trail.length - 1];
+  if (!last || Math.abs(last.v - st.v) / st.v > 0.002 || Math.abs(last.T - st.T) > 0.0005) { S.trail.push({ v: st.v, T: st.T, P }); if (S.trail.length > 3800) S.trail.shift(); }
+  const tw = S.trail.map(q => W(q.v, q.P, q.T));
+  setDynLine(D.trail, tw); [toPT, toPv, toFl].forEach((fn, i) => { setDynLine(D.trailSh[i], tw.map(fn)); D.trailSh[i].visible = UI.walls; });
+  D.pathSh.forEach(l => { l.visible = UI.walls; });
+  // readouts
+  const $ = id => document.getElementById(id);
+  $('rT').textContent = f(st.T, 4); $('rP').textContent = f(P, 4); $('rV').textContent = f(st.v, 4);
+  const SYM = { sol: 'x_s', liq: 'x_l', gas: 'x_g' };
+  if (tie) { const [pa, pb] = tieEnds(tie), xa = (tie.vb - st.v) / (tie.vb - tie.va); $('rX').textContent = `${SYM[pa]} ${f(xa, 3)} · ${SYM[pb]} ${f(1 - xa, 3)}`; }
+  else $('rX').textContent = ph === 'sc' ? '—' : `${SYM[ph] || ''} 1`;
+  $('rPs').textContent = tie ? f(tie.P, 4) : '—';
+  const pill = $('pill'); pill.textContent = PHN[ph]; pill.style.background = phaseCol(ph);
+  if (SCENE === 'mu') draw2Dmu(st); else draw2D(st);
+}
+function caption() {
+  const a = CAM.az, e = CAM.el, dirX = Math.abs(Math.sin(a) * Math.cos(e)), dirZ = Math.abs(Math.cos(a) * Math.cos(e)), dirY = Math.abs(Math.sin(e));
+  let t;
+  if (SCENE === 'mu') {
+    if (dirY > 0.97) t = '$P$–$T$ ikuspegia ($\\mu$ ardatzean zehar): gainazal egonkorraren tolesturak, bi faseren $\\mu$ berdinak diren lerroak, oreka-kurbak dira (§11).';
+    else if (dirX > 0.97) t = '$\\mu$–$P$ ikuspegia ($T$ ardatzean zehar): Callen-en begizta, F eta M puntak eta D≡O ebakidura (§7, §8).';
+    else if (dirZ > 0.97) t = '$\\mu$–$T$ ikuspegia ($P$ ardatzean zehar): fase bakoitzaren $\\mu(T)$; ebakiduran trantsizioa, eta malda-jauzia $\\Delta s$ da (§4.3, §5).';
+    else t = 'Gibbs-en gainazala: fluidoaren orria bere buruaren gainean tolesten da (enara-buztana: laranja metaegonkorra, gorria ezegonkorra). Beheko inguratzailea da egonkorra (§4, §7).';
+  } else if (dirY > 0.97) t = '$T$–$v$ ikuspegia (goitik): kupularen aztarna. Bi faseko eskualdea $v_l(T)$ eta $v_g(T)$ artean dago, eta puntu kritikoan ixten da.';
+  else if (dirX > 0.97) t = MODE === 'vdw' ? '$P$–$T$ ikuspegia ($v$ ardatzean zehar): zati horizontal bakoitza puntu bat da; guztiek oreka-kurba osatzen dute, puntu kritikoan amaitzen dena.' : '$P$–$T$ ikuspegia: zati horizontal bakoitza puntu bat da (urtze-, lurruntze- eta sublimazio-kurbak), eta lerro hirukoitza, puntu hirukoitza.';
+  else if (dirZ > 0.97) t = '$P$–$v$ ikuspegia ($T$ ardatzean zehar): isoterma guztiak gainjarrita, kupula eta zati horizontalak.';
+  else t = 'Hiru dimentsiotan: bi faseko gainazala (morea) $v$ ardatzaren paraleloak diren zati horizontalez egina dago. Mugitu proiekzio-graduatzailea.';
+  const el = document.getElementById('cap'); const html = t.replace(/\$([^$]+)\$/g, (_, x) => mx(x)) + (TEX.ready ? '' : ' ');
+  if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+}
+
+// ===================== input =====================
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+function pick(ev) {
+  const r = canvas.getBoundingClientRect(); mouse.set((ev.clientX - r.left) / r.width * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  if (SCENE === 'mu') { const hm = ray.intersectObjects(MU.sheets, false)[0]; if (!hm) return null; return { mu: true, T: clamp(XTinv(hm.point.x), R.Tmin, R.Tmax), P: clamp(ZPinv(hm.point.z), MU.Pmin, R.Pmax), y: hm.point.y, point: hm.point, ev }; }
+  const hit = ray.intersectObjects(G.stable, false)[0];
+  if (!hit) return null; const v = Uinv(clamp(hit.point.x, 0, L.x)), T = clamp(Zinv(hit.point.z), R.Tmin, R.Tmax); return { v, T, ev };
+}
+function bindInput() {
+  const $ = id => document.getElementById(id);
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    const h = pick(e), onPoint = h && !h.mu && (S.kind === 'free' || Math.hypot(U(h.v) - U(S.state.v), Z(h.T) - Z(S.state.T)) < 0.04);
+    drag = { x: e.clientX, y: e.clientY, move: !!onPoint };
+    if (onPoint) { setKind('free'); S.state = { v: h.v, T: h.T }; }
+    canvas.classList.add('drag');
+  });
+  canvas.addEventListener('pointermove', e => {
+    const h = pick(e);
+    if (drag && drag.move) { if (h && !h.mu) S.state = { v: h.v, T: h.T }; }
+    else if (drag) { CAM.tw = null; CAM.az = clamp(CAM.az - (e.clientX - drag.x) * 0.006, -0.25, Math.PI / 2 + 0.25); CAM.el = clamp(CAM.el + (e.clientY - drag.y) * 0.006, -0.2, Math.PI / 2 - 0.001); drag.x = e.clientX; drag.y = e.clientY; syncSlider(); }
+    // hover readout with shadows
+    const tip = $('tip');
+    if (h && h.mu && !drag) { const r = canvas.getBoundingClientRect(), ms = muStable(h.T, h.P), resid = (h.y / (L.y * 0.55)) * (MU.rmax - MU.rmin) + MU.rmin, dmu = resid - muRes(ms, h.T, h.P);
+      tip.hidden = false; tip.style.left = (e.clientX - r.left + 14) + 'px'; tip.style.top = (e.clientY - r.top + 10) + 'px';
+      tip.textContent = `T/Tk ${f(h.T, 3)} · P/Pk ${f(h.P, 3)} · ${dmu < 2e-3 ? 'egonkorra: ' + PHN[gibbsMin(h.T, h.P).ph] : 'μ − μ_egonk = ' + f(dmu, 3)}`;
+    } else if (h && !drag) { const P = stableP(h.v, h.T), p = W(h.v, P, h.T), r = canvas.getBoundingClientRect();
+      tip.hidden = false; tip.style.left = (e.clientX - r.left + 14) + 'px'; tip.style.top = (e.clientY - r.top + 10) + 'px';
+      tip.textContent = `T/Tk ${f(h.T, 3)} · P/Pk ${f(P, 3)} · v/vk ${f(h.v, 3)} · ${PHN[phaseOf(h.v, h.T)]}`;
+      D.hover[0].position.copy(p); [toPT(p), toPv(p), toFl(p)].forEach((q, i) => D.hover[i + 1].position.copy(q)); D.hover.forEach((m, i) => { m.visible = i === 0 || UI.walls; });
+    } else { tip.hidden = true; D.hover.forEach(m => { m.visible = false; }); }
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; canvas.classList.remove('drag'); });
+  canvas.addEventListener('pointerleave', () => { $('tip').hidden = true; D.hover.forEach(m => { m.visible = false; }); });
+  canvas.addEventListener('dblclick', () => tweenTo(0.72, 0.42));
+  canvas.addEventListener('wheel', e => { e.preventDefault(); CAM.zoom = clamp(CAM.zoom * Math.exp(-e.deltaY * 0.0012), 0.6, 6); }, { passive: false });
+  $('proj').addEventListener('input', e => { CAM.tw = null; const v = viewFromSlider(+e.target.value / 1000); CAM.az = v.az; CAM.el = v.el; });
+  $('vPv').onclick = () => { tweenTo(0, 0); $('proj').value = 0; };
+  $('vPT').onclick = () => { tweenTo(Math.PI / 2, 0); $('proj').value = 1000; };
+  $('v3D').onclick = () => { tweenTo(0.72, 0.42); $('proj').value = 458; };
+  $('vTv').onclick = () => tweenTo(0, Math.PI / 2 - 0.001);
+  document.querySelectorAll('#pathSeg button').forEach(b => b.onclick = () => { setKind(b.dataset.k); S.s = S.sT = 0; S.trail = []; stateFromS(); });
+  $('sConst').addEventListener('input', e => { const u = +e.target.value / 1000; if (S.kind === 'iso') S.T = R.Tmin + u * (R.Tmax - R.Tmin); else if (S.kind === 'isobar') S.P = 0.04 + u * 1.5; else if (S.kind === 'isochore') S.v = Uinv(u * L.x); refreshPath(); });
+  $('sPath').addEventListener('input', e => { S.play = 0; S.s = +e.target.value / 1000; stateFromS(); });
+  $('bFwd').onclick = () => { S.play = S.play > 0 ? 0 : 1; if (S.s >= 1) S.s = 0; };
+  $('bBack').onclick = () => { S.play = S.play < 0 ? 0 : -1; if (S.s <= 0) S.s = 1; };
+  $('bPause').onclick = () => { S.play = 0; };
+  $('bClear').onclick = () => { S.trail = []; };
+  $('speed').onchange = e => { S.speed = +e.target.value; };
+  $('cGhost').onchange = e => { UI.ghost = e.target.checked; G.ghost.visible = UI.ghost; };
+  $('cWalls').onchange = e => { UI.walls = e.target.checked; G.walls.visible = UI.walls && SCENE === 'pvt'; MU.walls.visible = UI.walls; };
+  document.querySelectorAll('#sceneSeg button').forEach(b => b.onclick = () => setScene(b.dataset.s));
+  $('cIso').onchange = e => { UI.iso = e.target.checked; G.iso.visible = UI.iso; };
+  $('cDim').onchange = e => { UI.dim = e.target.checked; if (UI.dim && !UI.walls) { UI.walls = true; $('cWalls').checked = true; G.walls.visible = true; } applyDim(); };
+  document.querySelectorAll('#subSeg button').forEach(b => b.onclick = () => setSubstance(b.dataset.m));
+  document.querySelectorAll('#axSeg button').forEach(b => b.onclick = () => { AX = b.dataset.a; document.querySelectorAll('#axSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); rebuildAll(); });
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.code === 'Space') { e.preventDefault(); S.play = S.play ? 0 : 1; } });
+}
+// dimmed surface: walls become solid and their curves, shadows and drop lines stronger
+function applyDim() {
+  const mats = [];
+  G.walls.traverse(o => { if (o.material) mats.push([o.material, o.type === 'Mesh' && o.geometry.type === 'PlaneGeometry' ? 'plane' : 'curve']); });
+  for (const [m, k] of mats) { if (m.userData.base === undefined) m.userData.base = m.opacity; m.opacity = UI.dim ? (k === 'plane' ? 0.92 : 1) : m.userData.base; m.transparent = true; }
+  G.iso.children.forEach(l => { const m = l.material; if (m.userData.base === undefined) m.userData.base = m.opacity; m.opacity = UI.dim ? m.userData.base * 0.25 : m.userData.base; });
+  [...D.trailSh, ...D.pathSh, ...D.drop].forEach(l => { const m = l.material; if (m.userData.base === undefined) m.userData.base = m.opacity; m.opacity = UI.dim ? 1 : m.userData.base; });
+  D.sh.forEach(m => m.scale.setScalar(UI.dim ? 1.35 : 1));
+}
+function setSubstance(m) {
+  MODE = m; Object.assign(R, RANGES[m === 'vdw' ? 'vdw' : 'full']); HC.clear();
+  document.querySelectorAll('#subSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  document.body.classList.toggle('full', m !== 'vdw');
+  const g = document.getElementById('cGhost'); g.disabled = m !== 'vdw'; if (m !== 'vdw') { g.checked = false; UI.ghost = false; }
+  S.T = clamp(S.T, R.Tmin, R.Tmax); S.v = clamp(S.v, R.Vlo, R.Vmax); S.trail = []; S.s = 0;
+  if (m !== 'vdw' && S.kind === 'iso') S.T = 0.65;
+  rebuildAll();
+}
+function syncSlider() { const s = clamp(CAM.az / (Math.PI / 2), 0, 1); document.getElementById('proj').value = Math.round(s * 1000); }
+function setKind(k) {
+  S.kind = k; document.querySelectorAll('#pathSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  const box = document.getElementById('constBox'); box.style.display = (k === 'around' || k === 'free') ? 'none' : '';
+  const nm = { iso: 'T/T_k', isobar: 'P/P_k', isochore: AX === 'rho' ? '\\rho/\\rho_k' : 'v/v_k' }[k];
+  if (nm) document.getElementById('constName').innerHTML = mx(nm);
+  const u = k === 'iso' ? (S.T - R.Tmin) / (R.Tmax - R.Tmin) : k === 'isobar' ? (S.P - 0.04) / 1.5 : k === 'isochore' ? U(S.v) / L.x : 0;
+  document.getElementById('sConst').value = Math.round(clamp(u, 0, 1) * 1000);
+  refreshPath();
+}
+function refreshPath() {
+  computePath(); buildPathObjects(); if (S.kind !== 'free') stateFromS(); if (D.trailSh) applyDim();
+  const cv = document.getElementById('constVal'); cv.textContent = S.kind === 'iso' ? f(S.T, 3) : S.kind === 'isobar' ? f(S.P, 3) : S.kind === 'isochore' ? (AX === 'rho' ? f(1 / S.v, 3) : f(S.v, 3)) : '';
+}
+function rebuildAll() { buildStatic(); buildDynamic(); refreshPath(); if (SCENE === 'mu') buildMu(); buildLabels(); build2D(); setKind(S.kind); applyDim(); setScene(SCENE); }
+function onTex() { TEX.ready = true; buildLabels(); build2D(); setKind(S.kind); setScene(SCENE); MathJax.typesetPromise([document.querySelector('header'), document.querySelector('.side'), document.querySelector('.controls'), document.querySelector('.notes'), document.querySelector('.viewbar')]).catch(() => {}); document.getElementById('cap').dataset.h = ''; }
+
+// ===================== phase 3: the Gibbs surface mu(T, P) =====================
+// x = T, y = mu (minus one smooth reference common to all phases), z = P increasing towards -z.
+// Looking along P: mu(T) at fixed P (§4.3, §5). Along T: mu(P) at fixed T, Callen's loop (§7). From above: P-T (§11).
+let SCENE = 'pvt';
+const MU = { group: new THREE.Group(), walls: new THREE.Group(), dyn: new THREE.Group(), coef: null, rmin: 0, rmax: 1, Pmin: 0.2, sheets: [], built: '', secT: null, secP: null, d: {} };
+scene.add(MU.group); MU.group.add(MU.walls, MU.dyn); MU.group.visible = false;
+const XT = T => (T - R.Tmin) / (R.Tmax - R.Tmin) * L.x, XTinv = x => R.Tmin + x / L.x * (R.Tmax - R.Tmin);
+const ZP = P => (R.Pmax - P) / (R.Pmax - MU.Pmin) * L.z, ZPinv = z => R.Pmax - z / L.z * (R.Pmax - MU.Pmin);
+const basisMu = (T, P) => [1, T, P, T * T, T * P, P * P, T * Math.log(P)];
+const muRef = (T, P) => basisMu(T, P).reduce((s, b, i) => s + b * MU.coef[i], 0);
+const muRes = (mu, T, P) => mu - muRef(T, P);
+const YMU = (mu, T, P) => (muRes(mu, T, P) - MU.rmin) / (MU.rmax - MU.rmin) * L.y * 0.55;
+const M3 = (T, P, mu) => new THREE.Vector3(XT(T), YMU(mu, T, P), ZP(P));
+const muStable = (T, P) => gibbsMin(T, P).g;
+const MYMAX = L.y * 1.12;
+function fitMu() {   // least squares of the stable mu on a smooth basis; the same function is subtracted from every phase
+  const n = 7, A = Array.from({ length: n }, () => new Array(n).fill(0)), b = new Array(n).fill(0), N = 26;
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const T = R.Tmin + (R.Tmax - R.Tmin) * i / N, P = MU.Pmin + (R.Pmax - MU.Pmin) * j / N, y = muStable(T, P), fb = basisMu(T, P);
+    for (let a = 0; a < n; a++) { b[a] += fb[a] * y; for (let c = 0; c < n; c++) A[a][c] += fb[a] * fb[c]; } }
+  for (let k = 0; k < n; k++) { let p = k; for (let r = k + 1; r < n; r++) if (Math.abs(A[r][k]) > Math.abs(A[p][k])) p = r; [A[k], A[p]] = [A[p], A[k]]; [b[k], b[p]] = [b[p], b[k]];
+    for (let r = k + 1; r < n; r++) { const m = A[r][k] / A[k][k]; for (let c = k; c < n; c++) A[r][c] -= m * A[k][c]; b[r] -= m * b[k]; } }
+  const x = new Array(n).fill(0); for (let k = n - 1; k >= 0; k--) { let s = b[k]; for (let c = k + 1; c < n; c++) s -= A[k][c] * x[c]; x[k] = s / A[k][k]; }
+  MU.coef = x; let lo = 1e9, hi = -1e9;
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const T = R.Tmin + (R.Tmax - R.Tmin) * i / N, P = MU.Pmin + (R.Pmax - MU.Pmin) * j / N, r = muRes(muStable(T, P), T, P); lo = Math.min(lo, r); hi = Math.max(hi, r); }
+  MU.rmin = lo; MU.rmax = hi;
+}
+function stabCol(mu, ms, ph, T, unstable) { if (unstable) return COL.unst; return mu - ms < 1e-7 ? phaseColor(ph, T) : COL.meta; }
+// the fluid sheet, parametrised by (T, v): it folds by itself into the swallowtail (folds = spinodals, self-crossing = coexistence)
+// keep-field s >= 0 inside: below the ceiling, inside the P range, and (complete substance) metastable sheets only near stability
+function muFluidSheet() {
+  // each row is sampled branch by branch at uniform P (liquid, unstable, gas), so the j-th vertex of every row lies at the
+  // same place on the fold and neighbouring rows join without saw-teeth; the branch ends are the spinodals (T >= 1: v = v_k)
+  const Ts = rowsT(), nL = 150, nG = 2, nU = 70, nV = 150, n = nL + nG + nU + nV, rows = Ts.length, Pm = MU.Pmin, PX = R.Pmax;
+  const pos = new Float32Array(rows * n * 3), cS = new Float32Array(rows * n * 3), cM = new Float32Array(rows * n * 3), sv = new Float32Array(rows * n * 5), sg = new Float32Array(rows * n), uf = new Uint8Array(rows * n), span = MU.rmax - MU.rmin, cut = 0.5 * span;
+  Ts.forEach((T, i) => {
+    let vM, vF; if (T < 1) { const sp = VDW.spinodal(T); vM = sp.vM; vF = sp.vF; } else vM = vF = 1;   // above T_k the branches meet on the critical isochore
+    const PMn = VDW.P(vM, T), PFx = VDW.P(vF, T), at = (P, a, b) => VDW.bisect(v => VDW.P(v, T) - P, a, b);
+    const lp = (P0, P1, u) => (P0 > 0 && P1 > 0 ? P0 * Math.pow(P1 / P0, u) : P0 + (P1 - P0) * u);   // uniform in ln P: the reference's T ln P makes mu steep at low P
+    const vtx = [];   // [v, forced-out]
+    // liquid: P from PX down to max(PMn, Pm) on [1/3, vM]
+    const PLlo = Math.max(PMn, Pm), PLhi = Math.max(PX, PLlo);
+    for (let j = 0; j < nL; j++) { const P = lp(PLhi, PLlo, j / (nL - 1)); vtx.push([P <= PMn + 1e-12 ? vM : at(P, 1 / 3 + 1e-9, vM), false]); }
+    // gap (P below the window between the liquid and the unstable branch)
+    for (let j = 0; j < nG; j++) vtx.push([vM, PMn < Pm]);
+    // unstable: P from max(PMn, Pm) up to PFx on [vM, vF]
+    const PU0 = Math.min(Math.max(PMn, Pm), PFx), gasOut = PFx <= Pm;
+    for (let j = 0; j < nU; j++) { const P = lp(PU0, PFx, j / (nU - 1)); vtx.push([vF - vM < 1e-9 || P >= PFx - 1e-12 ? vF : P <= PMn + 1e-12 ? vM : at(P, vM, vF), gasOut]); }
+    // gas: P from PFx down to Pm on [vF, large v]
+    for (let j = 0; j < nV; j++) { const P = lp(PFx, Pm, j / (nV - 1)); vtx.push([gasOut || P >= PFx - 1e-12 ? vF : at(P, vF, 1e4), gasOut]); }
+    vtx.forEach(([v, out], j) => { const P = VDW.P(v, T), k = i * n + j, q = k * 3, mu = ffl(v, T) + P * v, y = YMU(mu, T, P), un = j >= nL + nG && j < nL + nG + nU && T < 1;
+      const ph = T >= 1 ? 'sc' : j < nL + nG ? 'liq' : 'gas', mo = muOther(T, Math.max(P, 1e-4), ph), a = phaseColor(ph, T), b = un ? COL.unst : COL.meta;
+      const keep = out ? [-1, -1, -1, -1, -1] : [(PX - P) / (PX - Pm), (P - Pm) / (PX - Pm), (MYMAX - y) / L.y, (y + 0.06) / L.y, MODE === 'vdw' ? 1 : (cut - (mu - Math.min(mu, mo))) / span];
+      pos[q] = XT(T); pos[q + 1] = y; pos[q + 2] = ZP(P); cS.set([a.r, a.g, a.b], q); cM.set([b.r, b.g, b.b], q); sv.set(keep, 5 * k); sg[k] = un ? 1 : Number.isFinite(mo) ? mu - mo : -1; uf[k] = un; });
+  });
+  return clipGrid(pos, cS, cM, sv, 5, sg, uf, rows, n, 0.86);
+}
+function muSolidSheet() {
+  const q = SUB[MODE], Ts = rowsT(), n = 110, rows = Ts.length, pos = new Float32Array(rows * n * 3), cS = new Float32Array(rows * n * 3), cM = new Float32Array(rows * n * 3), sv = new Float32Array(rows * n * 3), sg = new Float32Array(rows * n), span = MU.rmax - MU.rmin;
+  Ts.forEach((T, i) => { for (let j = 0; j < n; j++) { const P = MU.Pmin * Math.pow(R.Pmax / MU.Pmin, j / (n - 1)), v = q.v0 - P * q.v0 / q.B, mu = fsol(v, T, q) + P * v, y = YMU(mu, T, P), k = i * n + j, s3 = k * 3;
+    const mo = muOther(T, P, 'sol'), a = phaseColor('sol', T), b = COL.meta;
+    pos[s3] = XT(T); pos[s3 + 1] = y; pos[s3 + 2] = ZP(P); cS.set([a.r, a.g, a.b], s3); cM.set([b.r, b.g, b.b], s3); sg[k] = mu - mo;
+    sv.set([(MYMAX - y) / L.y, (y + 0.06) / L.y, (0.5 * span - (mu - Math.min(mu, mo))) / span], 3 * k); } });   // the last: only the part near stability
+  return clipGrid(pos, cS, cM, sv, 3, sg, null, rows, n, 0.86);
+}
+// clip the grid's triangles exactly against each keep-field (nk per vertex, inside where all >= 0), one after the other, so the
+// cut edges are smooth even where two limits meet; then split what is left where the stability field g crosses zero:
+// g < 0 takes the stable colour cS, g > 0 the metastable/unstable colour cM. Unstable cells (flag uf) go into a second mesh
+// drawn slightly behind, so that near a cusp, where the two sheets touch, they do not z-fight. Returns the meshes.
+function clipGrid(pos, cS, cM, sv, nk, sg, uf, rows, n, opacity) {
+  const idx = []; for (let i = 0; i < rows - 1; i++) for (let j = 0; j < n - 1; j++) { const a = i * n + j, b = a + 1, c = a + n, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const cp = Float32Array.from(pos, (u, i) => (i % 3 === 1 ? clamp(u, -0.3, MYMAX + 0.3) : clamp(u, -0.3, 2)));   // normals from a clamped copy: far-off points must not spoil the shading
+  const full = new THREE.BufferGeometry(); full.setAttribute('position', new THREE.BufferAttribute(cp, 3)); full.setIndex(idx); full.computeVertexNormals();
+  const nor = full.attributes.normal.array; full.dispose();
+  for (let k = 0; k < nor.length; k += 3) { const l = Math.hypot(nor[k], nor[k + 1], nor[k + 2]); if (!(l > 1e-6)) { nor[k] = 0; nor[k + 1] = 1; nor[k + 2] = 0; } }   // degenerate (zero-area) corners
+  const out = [{ P: [], C: [], N: [] }, { P: [], C: [], N: [] }], three = k => [3 * k, 3 * k + 1, 3 * k + 2];
+  const V = k => ({ p: three(k).map(i => pos[i]), a: three(k).map(i => cS[i]), b: three(k).map(i => cM[i]), n: three(k).map(i => nor[i]), f: Array.from(sv.subarray(nk * k, nk * k + nk)), g: sg[k] });
+  const lerp = (A, B, t) => { const m = (x, y) => x.map((u, i) => u + (y[i] - u) * t); let nn = m(A.n, B.n), l = Math.hypot(...nn); nn = l > 1e-6 ? nn.map(u => u / l) : A.n;
+    return { p: m(A.p, B.p), a: m(A.a, B.a), b: m(A.b, B.b), n: nn, f: m(A.f, B.f), g: A.g + (B.g - A.g) * t }; };
+  const cut = (poly, fn) => { const r = []; for (let e = 0; e < poly.length; e++) { const A = poly[e], B = poly[(e + 1) % poly.length], fa = fn(A), fb = fn(B);
+    if (fa >= 0) r.push(A); if ((fa >= 0) !== (fb >= 0)) r.push(lerp(A, B, fa / (fa - fb))); } return r; };
+  const emit = (poly, key, o) => { for (let e = 1; e < poly.length - 1; e++) for (const x of [poly[0], poly[e], poly[e + 1]]) { o.P.push(...x.p); o.C.push(...x[key]); o.N.push(...x.n); } };
+  for (let t = 0; t < idx.length; t += 3) {
+    const T3 = [V(idx[t]), V(idx[t + 1]), V(idx[t + 2])];
+    if (T3.some(x => !Number.isFinite(x.g) || x.f.some(u => !Number.isFinite(u)) || x.p.some(u => !Number.isFinite(u)))) continue;
+    let poly = T3; for (let c = 0; c < nk && poly.length >= 3; c++) if (!poly.every(x => x.f[c] >= 0)) poly = cut(poly, x => x.f[c]);
+    if (poly.length < 3) continue;
+    const o = uf && uf[idx[t]] + uf[idx[t + 1]] + uf[idx[t + 2]] >= 2 ? out[1] : out[0];
+    if (poly.every(x => x.g < 0)) { emit(poly, 'a', out[0]); continue; } if (poly.every(x => x.g >= 0)) { emit(poly, 'b', o); continue; }
+    emit(cut(poly, x => -x.g), 'a', out[0]); emit(cut(poly, x => x.g), 'b', o);
+  }
+  return out.filter(o => o.P.length).map((o, i) => {
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(o.P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(o.C, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(o.N, 3));
+    const off = o === out[1] ? 4 : 1;
+    return new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity, shininess: 30, polygonOffset: true, polygonOffsetFactor: off, polygonOffsetUnits: off }));
+  });
+}
+const toMT = p => new THREE.Vector3(p.x, p.y, -GAP + 0.001), toMP = p => new THREE.Vector3(-GAP + 0.001, p.y, p.z), toMF = p => new THREE.Vector3(p.x, -GAP + 0.001, p.z);
+function buildMu() {
+  disposeGroup(MU.walls); disposeGroup(MU.dyn);
+  for (const m of MU.sheets) { MU.group.remove(m); m.geometry.dispose(); m.material.dispose(); }
+  for (const o of [...MU.group.children]) if (o !== MU.walls && o !== MU.dyn) { MU.group.remove(o); o.traverse(c => { if (c.geometry) c.geometry.dispose(); }); }
+  MU.Pmin = MODE === 'vdw' ? 0.2 : 0.05; fitMu();
+  MU.sheets = muFluidSheet(); if (MODE !== 'vdw') MU.sheets.push(...muSolidSheet());
+  MU.sheets.forEach(m => MU.group.add(m));
+  const C = COEX, inP = q => q.P >= MU.Pmin && q.P <= R.Pmax, crease = list => list.filter(inP).map(q => M3(q.T, q.P, muStable(q.T, q.P)));
+  const lg = crease(C.pt.lg).concat([M3(1, 1, muStable(1, 1))]), creases = [[lg, COL.mix]];
+  if (C.pt.sl.length > 1) creases.push([crease(C.pt.sl), COL.sl]); if (C.pt.sg.length > 1) creases.push([crease(C.pt.sg), COL.sg]);
+  for (const [pts, c] of creases) if (pts.length > 1) MU.group.add(tubeObj(pts, c, 0.006));
+  const cp = sphereObj(0.016, COL.crit); cp.position.copy(M3(1, 1, muStable(1, 1))); MU.group.add(cp);
+  if (C.tri) { const tp = sphereObj(0.016, COL.crit); tp.position.copy(M3(TT, C.tri.P, muStable(TT, C.tri.P))); MU.group.add(tp); }
+  // fold edges of the swallowtail = spinodals
+  const T0 = MODE === 'vdw' ? R.Tmin : TT, edge = [];
+  for (const which of ['F', 'M']) { const pts = []; for (let T = T0; T < 1; T += 0.003) { const s = VDW.spinodal(T), v = which === 'F' ? s.vF : s.vM, P = which === 'F' ? s.PF : s.PM;
+      if (P >= MU.Pmin && P <= R.Pmax) { const y = YMU(ffl(v, T) + P * v, T, P); if (y <= MYMAX) pts.push(M3(T, P, ffl(v, T) + P * v)); } }
+    pts.push(M3(1, 1, muStable(1, 1))); edge.push(pts); MU.group.add(lineObj(pts, COL.unst, { dashed: true, opacity: 0.9 })); }
+  const bx = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(L.x, L.y, L.z)), new THREE.LineBasicMaterial({ color: COL.line }));
+  bx.position.set(L.x / 2, L.y / 2, L.z / 2); MU.group.add(bx);
+  // walls: P-T floor (creases project onto the coexistence curves), mu-T wall, mu-P wall
+  const wmat = new THREE.MeshBasicMaterial({ color: COL.wall, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+  const plane = (w, h, pos, rot) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wmat.clone()); m.position.copy(pos); m.rotation.set(...rot); m.renderOrder = -1; return m; };
+  const H = L.y * 1.12 + GAP;
+  MU.walls.add(plane(L.x, L.z, new THREE.Vector3(L.x / 2, -GAP, L.z / 2), [-Math.PI / 2, 0, 0]));
+  MU.walls.add(plane(L.x, H, new THREE.Vector3(L.x / 2, -GAP + H / 2, -GAP), [0, 0, 0]));
+  MU.walls.add(plane(L.z, H, new THREE.Vector3(-GAP, -GAP + H / 2, L.z / 2), [0, Math.PI / 2, 0]));
+  const gp = [];
+  for (const T of tTicks()) gp.push(new THREE.Vector3(XT(T), -GAP, 0), new THREE.Vector3(XT(T), -GAP, L.z), new THREE.Vector3(XT(T), -GAP, -GAP), new THREE.Vector3(XT(T), MYMAX, -GAP));
+  for (let P = 0.2; P <= R.Pmax + 1e-9; P += 0.2) if (P >= MU.Pmin) gp.push(new THREE.Vector3(0, -GAP, ZP(P)), new THREE.Vector3(L.x, -GAP, ZP(P)), new THREE.Vector3(-GAP, -GAP, ZP(P)), new THREE.Vector3(-GAP, MYMAX, ZP(P)));
+  MU.walls.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gp), new THREE.LineBasicMaterial({ color: COL.line, transparent: true, opacity: 0.8 })));
+  for (const [pts, c] of creases) if (pts.length > 1) { MU.walls.add(tubeObj(pts.map(toMF), c, 0.005)); MU.walls.add(lineObj(pts.map(toMT), c, { opacity: 0.9 })); MU.walls.add(lineObj(pts.map(toMP), c, { opacity: 0.9 })); }
+  for (const pts of edge) MU.walls.add(lineObj(pts.map(toMF), COL.unst, { dashed: true, opacity: 0.6 }));
+  const cpf = sphereObj(0.012, COL.crit); cpf.position.copy(toMF(M3(1, 1, muStable(1, 1)))); MU.walls.add(cpf);
+  if (C.tri) { const tpf = sphereObj(0.013, COL.crit); tpf.position.copy(toMF(M3(TT, C.tri.P, muStable(TT, C.tri.P)))); MU.walls.add(tpf); }
+  MU.walls.visible = UI.walls;
+  // dynamic: state, shadows, drop lines, trail, path, sections
+  const d = MU.d = {};
+  d.pt = sphereObj(0.02, COL.accent); MU.dyn.add(d.pt);
+  d.sh = [0, 1, 2].map(() => { const m = sphereObj(0.011, COL.accent); MU.dyn.add(m); return m; });
+  d.drop = [0, 1, 2].map(() => { const l = lineObj([new THREE.Vector3(), new THREE.Vector3(0, 0.001, 0)], COL.accent, { opacity: 0.55 }); l.frustumCulled = false; MU.dyn.add(l); return l; });
+  const dyn = (c, o) => { const N = 4000, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); geo.setDrawRange(0, 0);
+    const ln = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o })); ln.frustumCulled = false; MU.dyn.add(ln); return ln; };
+  d.trail = dyn(COL.accent, 1); d.trailSh = [dyn(COL.accent, 0.75), dyn(COL.accent, 0.75), dyn(COL.accent, 0.75)];
+  d.path = dyn(COL.accent, 0.6);
+  d.secs = new THREE.Group(); MU.dyn.add(d.secs);
+  MU.secT = MU.secP = null; MU.built = MODE + AX;
+}
+function colLine(pts, cols, opacity = 1) {   // polyline with a colour per vertex
+  const geo = new THREE.BufferGeometry().setFromPoints(pts), c = new Float32Array(pts.length * 3);
+  cols.forEach((k, i) => { c[i * 3] = k.r; c[i * 3 + 1] = k.g; c[i * 3 + 2] = k.b; }); geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  return new THREE.Line(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity }));
+}
+// sections through the state: isotherm (all fluid branches: Callen's loop) and isobar (every phase's mu(T))
+function sectionT(T) {
+  const out = [];
+  for (let j = 0; j < 420; j++) { const v = 0.338 * Math.pow(220 / 0.338, j / 419), P = VDW.P(v, T); if (P < MU.Pmin || P > R.Pmax) continue;
+    const mu = ffl(v, T) + P * v, un = VDW.dPdv(v, T) > 0; out.push({ T, P, mu, c: stabCol(mu, un ? 0 : muStable(T, P), T >= 1 ? 'sc' : v < 1 ? 'liq' : 'gas', T, un), br: 'f' }); }
+  if (MODE !== 'vdw') { const q = SUB[MODE]; for (let j = 0; j <= 120; j++) { const P = MU.Pmin + (R.Pmax - MU.Pmin) * j / 120, v = q.v0 - P * q.v0 / q.B, mu = fsol(v, T, q) + P * v;
+    out.push({ T, P, mu, c: stabCol(mu, muStable(T, P), 'sol', T, false), br: 's' }); } }
+  return out;
+}
+function sectionP(P) {
+  const br = { l: [], u: [], g: [], s: [] };
+  for (let i = 0; i <= 300; i++) { const T = R.Tmin + (R.Tmax - R.Tmin) * i / 300, ms = muStable(T, P);
+    if (T >= 1) { const v = VDW.bisect(x => VDW.P(x, T) - P, 1 / 3 + 1e-9, 1e4), mu = ffl(v, T) + P * v; br.l.push({ T, P, mu, c: stabCol(mu, ms, 'sc', T, false) }); }
+    else { const s = VDW.spinodal(T);
+      if (P > s.PM) { const v = VDW.bisect(x => VDW.P(x, T) - P, 1 / 3 + 1e-9, s.vM), mu = ffl(v, T) + P * v; br.l.push({ T, P, mu, c: stabCol(mu, ms, 'liq', T, false) }); }
+      if (P < s.PF) { const v = VDW.bisect(x => VDW.P(x, T) - P, s.vF, 1e4), mu = ffl(v, T) + P * v; br.g.push({ T, P, mu, c: stabCol(mu, ms, 'gas', T, false) }); }
+      if (P > s.PM && P < s.PF) { const v = VDW.bisect(x => VDW.P(x, T) - P, s.vM, s.vF), mu = ffl(v, T) + P * v; br.u.push({ T, P, mu, c: COL.unst }); } }
+    if (MODE !== 'vdw') { const q = SUB[MODE], v = q.v0 - P * q.v0 / q.B, mu = fsol(v, T, q) + P * v; br.s.push({ T, P, mu, c: stabCol(mu, ms, 'sol', T, false) }); } }
+  return br;
+}
+function rebuildSections(T, P) {
+  const d = MU.d; disposeGroup(d.secs);
+  const keepY = q => YMU(q.mu, q.T, q.P) <= MYMAX;
+  // isotherm: split into the fluid curve and the solid line
+  const sT = sectionT(T);
+  for (const b of ['f', 's']) { const pts = sT.filter(q => q.br === b && keepY(q)); if (pts.length < 2) continue;
+    const w = pts.map(q => M3(q.T, q.P, q.mu)), cols = pts.map(q => q.c); d.secs.add(colLine(w, cols, 1)); d.secs.add(colLine(w.map(toMP), cols, 0.95)); }
+  const sP = sectionP(P);
+  for (const b of ['l', 'u', 'g', 's']) { const pts = sP[b].filter(keepY); if (pts.length < 2) continue;
+    const w = pts.map(q => M3(q.T, q.P, q.mu)), cols = pts.map(q => q.c); d.secs.add(colLine(w, cols, 1)); d.secs.add(colLine(w.map(toMT), cols, 0.95)); }
+  d.secs.children.forEach(l => { l.visible = true; });
+  MU.secT = T; MU.secP = P;
+}
+function updateMu() {
+  const d = MU.d; if (!d.pt) return;
+  const st = S.state, P = clamp(stableP(st.v, st.T), MU.Pmin, R.Pmax), mu = muStable(st.T, P), p = M3(st.T, P, mu), ph = phaseOf(st.v, st.T);
+  d.pt.position.copy(p); d.pt.material.color.copy(phaseColor(ph, st.T));
+  const shp = [toMF(p), toMT(p), toMP(p)];
+  d.sh.forEach((m, i) => { m.position.copy(shp[i]); m.visible = UI.walls; m.material.color.copy(d.pt.material.color); m.scale.setScalar(UI.dim ? 1.35 : 1); });
+  d.drop.forEach((l, i) => { const a = l.geometry.attributes.position; a.setXYZ(0, p.x, p.y, p.z); a.setXYZ(1, shp[i].x, shp[i].y, shp[i].z); a.needsUpdate = true; l.visible = UI.walls; });
+  const tw = S.trail.filter(q => q.P >= MU.Pmin).map(q => { if (q.mu === undefined) q.mu = muStable(q.T, q.P); return M3(q.T, q.P, q.mu); });   // mu cached per trail point
+  setDynLine(d.trail, tw); [toMF, toMT, toMP].forEach((fnc, i) => { setDynLine(d.trailSh[i], tw.map(fnc)); d.trailSh[i].visible = UI.walls; });
+  if (MU.pathKey !== S.pts) { MU.pathKey = S.pts; setDynLine(d.path, S.kind === 'free' ? [] : S.pts.map(q => ({ T: q.T, P: stableP(q.v, q.T) })).filter(q => q.P >= MU.Pmin && q.P <= R.Pmax).map(q => M3(q.T, q.P, muStable(q.T, q.P)))); }
+  if (MU.secT === null || Math.abs(MU.secT - st.T) > 0.002 || Math.abs(MU.secP - P) > 0.004) rebuildSections(st.T, P);
+}
+function setScene(s) {
+  SCENE = s; document.querySelectorAll('#sceneSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s));
+  document.body.classList.toggle('mu', s === 'mu');
+  if (s === 'mu' && MU.built !== MODE + AX) buildMu();
+  G.statics.visible = G.dyn.visible = s === 'pvt'; G.walls.visible = s === 'pvt' && UI.walls; MU.group.visible = s === 'mu'; MU.walls.visible = UI.walls;
+  const vb = s === 'mu' ? ['\\mu', 'T', '\\mu', 'P', 'P', 'T'] : ['P', 'v', 'P', 'T', 'T', 'v'];
+  document.getElementById('vPv').innerHTML = mx(vb[0]) + '–' + mx(vb[1]); document.getElementById('vPT').innerHTML = mx(vb[2]) + '–' + mx(vb[3]); document.getElementById('vTv').innerHTML = mx(vb[4]) + '–' + mx(vb[5]);
+  buildLabels(); build2D(); document.getElementById('cap').dataset.h = '';
+}
+// 2D panels in the mu scene: mu-P (Callen's loop at the state's T), mu-T (crossing curves at the state's P), P-T
+function build2Dmu() {
+  const st = S.state, T = st.T, P = clamp(stableP(st.v, st.T), MU.Pmin, R.Pmax); C2.muKey = T.toFixed(4) + P.toFixed(4);
+  const sT = sectionT(T), sP = sectionP(P), res = q => muRes(q.mu, q.T, q.P), span = MU.rmax - MU.rmin;
+  const segs = (c, pts, X) => { let out = '', cur = [], col = null; const flush = () => { if (cur.length > 1) out += `<path d="${path2(c, cur)}" fill="none" stroke="#${col.getHexString()}" stroke-width="2"/>`; };
+    for (const q of pts) { if (col && !q.c.equals(col)) { flush(); cur = cur.slice(-1); } col = q.c; cur.push([X(q), res(q)]); } flush(); return out; };
+  // mu-P
+  const yv = sT.map(res).filter(y => y < MU.rmax + span); const ya = Math.min(...yv) - 0.04 * span, yb = Math.min(Math.max(...yv), MU.rmax + span * 0.8) + 0.04 * span;
+  const c1 = chart('cPv', MU.Pmin, R.Pmax, ya, yb, 'P/P_k', '\\tilde\\mu', [0.4, 0.8, 1.2, 1.6].filter(x => x >= MU.Pmin).map(x => [x, String(x)]), []);
+  c1.svg.innerHTML = c1.head + `<g clip-path="url(#cPvc)">` + segs(c1, sT.filter(q => q.br === 'f'), q => q.P) + segs(c1, sT.filter(q => q.br === 's'), q => q.P) + `</g><g id="cPvDyn" clip-path="url(#cPvc)"></g>` + tl(c1.w - 12, c1.m.t + 14, `T/T_k = ${f(T, 3)}`, { size: 12, anchor: 'end', color: 'var(--muted)' });
+  C2.pv = c1;
+  // mu-T
+  const all = [].concat(sP.l, sP.u, sP.g, sP.s), yv2 = all.map(res).filter(y => y < MU.rmax + span); const ya2 = Math.min(...yv2) - 0.04 * span, yb2 = Math.min(Math.max(...yv2), MU.rmax + span * 0.8) + 0.04 * span;
+  const c2 = chart('cPT', R.Tmin, R.Tmax, ya2, yb2, 'T/T_k', '\\tilde\\mu', tTicks().map(t => [t, t.toFixed(2)]), []);
+  c2.svg.innerHTML = c2.head + `<g clip-path="url(#cPTc)">` + ['l', 'u', 'g', 's'].map(b => segs(c2, sP[b], q => q.T)).join('') + `</g><g id="cPTDyn" clip-path="url(#cPTc)"></g>` + tl(c2.w - 12, c2.m.t + 14, `P/P_k = ${f(P, 3)}`, { size: 12, anchor: 'end', color: 'var(--muted)' });
+  C2.pt = c2;
+  // P-T
+  const C = COEX, c3 = chart('cTv', R.Tmin, R.Tmax, 0, R.Pmax, 'T/T_k', 'P/P_k', tTicks().map(t => [t, t.toFixed(2)]), [0, 0.4, 0.8, 1.2, 1.6]);
+  let s = c3.head + `<g clip-path="url(#cTvc)"><path d="${path2(c3, C.pt.lg.map(q => [q.T, q.P]).concat([[1, 1]]))}" fill="none" stroke="var(--mix)" stroke-width="2"/>`;
+  for (const k of ['sl', 'sg']) if (C.pt[k].length > 1) s += `<path d="${path2(c3, C.pt[k].map(q => [q.T, q.P]))}" fill="none" stroke="var(--${k})" stroke-width="2"/>`;
+  s += `<circle cx="${c3.X(1)}" cy="${c3.Y(1)}" r="4" fill="var(--crit)"/>` + (C.tri ? `<circle cx="${c3.X(TT)}" cy="${c3.Y(C.tri.P)}" r="4.5" fill="var(--surface)" stroke="var(--crit)" stroke-width="2"/>` : '');
+  c3.svg.innerHTML = s + `</g><g id="cTvDyn" clip-path="url(#cTvc)"></g>`; C2.tv = c3;
+}
+function draw2Dmu(st) {
+  const T = st.T, P = clamp(stableP(st.v, st.T), MU.Pmin, R.Pmax);
+  if (C2.muKey !== T.toFixed(4) + P.toFixed(4) && (!C2.muLast || performance.now() - C2.muLast > 120)) { C2.muLast = performance.now(); build2Dmu(); }
+  const r = muRes(muStable(T, P), T, P), col = phaseCol(phaseOf(st.v, st.T)), dot = (c, x, y) => `<circle cx="${c.X(x)}" cy="${c.Y(y)}" r="5" fill="${col}" stroke="var(--surface)" stroke-width="1.5"/>`;
+  document.getElementById('cPvDyn').innerHTML = dot(C2.pv, P, r);
+  document.getElementById('cPTDyn').innerHTML = dot(C2.pt, T, r);
+  document.getElementById('cTvDyn').innerHTML = (S.trail.length > 1 ? `<path d="${path2(C2.tv, S.trail.map(q => [q.T, q.P]))}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>` : '') + dot(C2.tv, T, P);
+}
+
+// ===================== loop =====================
+let tPrev = performance.now();
+function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); }
+function frame(now) {
+  const dt = Math.min(0.05, (now - tPrev) / 1000); tPrev = now; S.t += dt;
+  if (S.play && S.kind !== 'free') { S.s = clamp(S.s + S.play * dt * S.speed / 18, 0, 1); if (S.s === 0 || S.s === 1) S.play = 0; stateFromS(); document.getElementById('sPath').value = Math.round(S.s * 1000); }
+  document.getElementById('pathVal').textContent = S.kind === 'free' ? 'arrastatu puntua' : f(S.s, 2);
+  camUpdate(); updateState(); if (SCENE === 'mu') updateMu(); placeLabels(); caption();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+function start() {
+  if (!window.THREE) { document.getElementById('stage').insertAdjacentHTML('beforeend', '<div class="caption">three.js ezin izan da kargatu.</div>'); return; }
+  readColors(); resize(); Object.assign(R, RANGES.vdw); rebuildAll(); bindInput();
+  S.T = 0.90; setKind('iso'); S.s = 0.0; stateFromS();
+  window.__onTex = onTex; if (window.__texReady) onTex();
+  new ResizeObserver(() => { resize(); build2D(); }).observe(document.getElementById('stage'));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rebuildAll);
+  const h = location.hash.slice(1); if (h === 'pt') { CAM.az = Math.PI / 2; CAM.el = 0; } else if (h === 'pv') { CAM.az = 0; CAM.el = 0; } else if (h === 'tv') { CAM.az = 0; CAM.el = Math.PI / 2 - 0.001; }
+  if (h === 'tie') { setKind('iso'); S.s = 0.55; stateFromS(); }
+  if (h === 'full' || h === 'water' || h === 'fullpt') { setSubstance(h === 'water' ? 'water' : 'normal'); if (h === 'fullpt') { CAM.az = Math.PI / 2; CAM.el = 0; } }
+  if (h === 'mu' || h === 'mufull' || h === 'muwater' || h === 'mupt' || h === 'mup') { if (h === 'mufull') setSubstance('normal'); if (h === 'muwater') setSubstance('water'); setScene('mu'); if (h === 'mupt') { CAM.az = 0; CAM.el = Math.PI / 2 - 0.001; } if (h === 'mup') { CAM.az = Math.PI / 2; CAM.el = 0; } setKind('iso'); S.s = 0.55; stateFromS(); }
+  if (h === 'dim') { setKind('iso'); S.s = 0.55; stateFromS(); UI.dim = true; document.getElementById('cDim').checked = true; applyDim(); }
+  requestAnimationFrame(t => { tPrev = t; frame(t); });
+}
+start();
+</script>
+
+</body>
+</html>
